@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "553054076489",
+    "project_id": "bhakti-bhav-f507b",
+    "storage_bucket": "bhakti-bhav-f507b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:553054076489:android:8d241e49a102ebcdbb4998",
+        "android_client_info": {
+          "package_name": "com.bhakti_bhav"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAAgX2saOfQP64H_nyb1D9lOED2zFYyOgY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
