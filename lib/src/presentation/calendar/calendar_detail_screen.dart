@@ -20,7 +20,7 @@ class CalendarDetailScreen extends StatelessWidget {
         height: double.infinity,
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/images/home_page.png'),
+            image: AssetImage('assets/newAssets/background.png'),
             fit: BoxFit.cover,
             alignment: Alignment.center,
           ),
@@ -46,8 +46,10 @@ class CalendarDetailScreen extends StatelessWidget {
                   ),
                   Gap(20.h),
                   AspectRatio(
-                    aspectRatio: 2/3,
-                    child: CustomCacheImage(imageUrl: panchang.calendarImageUrl ?? ''),
+                    aspectRatio: 2 / 3,
+                    child: CustomCacheImage(
+                      imageUrl: panchang.calendarImageUrl ?? '',
+                    ),
                   ),
                   // Image.asset(panchang.calendarImageUrl ?? ''),
                   Gap(20.h),

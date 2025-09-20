@@ -35,7 +35,7 @@ class _WallpaperScreenState extends State<WallpaperScreen> {
         height: double.infinity,
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/images/home_page.png'),
+            image: AssetImage('assets/newAssets/background.png'),
             fit: BoxFit.cover,
             alignment: Alignment.center,
           ),
@@ -45,7 +45,7 @@ class _WallpaperScreenState extends State<WallpaperScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Column(
               children: [
-                CommonAppHeader(title: 'Wallpapers'),
+                CommonAppHeader(title: 'वॉलपेपर (Wallpapers)'),
                 SizedBox(height: 10.h),
                 // Filter bar
                 SizedBox(

@@ -2,6 +2,7 @@ import 'package:bhakti_bhav/src/core/router/routes.dart';
 import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -26,7 +27,7 @@ class _SplashScreenState extends State<SplashScreen> {
   void _navigateAfterDelay() {
     Future.delayed(const Duration(seconds: 3), () {
       if (mounted) {
-        Get.toNamed(Routes.home);
+        Get.toNamed(Routes.login);
       }
     });
   }
@@ -41,7 +42,7 @@ class _SplashScreenState extends State<SplashScreen> {
         height: double.infinity,
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/images/backgroud_image.png'),
+            image: AssetImage('assets/newImages/splash_bg.png'),
             fit: BoxFit.cover,
             alignment: Alignment.center,
           ),
@@ -49,18 +50,29 @@ class _SplashScreenState extends State<SplashScreen> {
         child: SafeArea(
           child: Center(
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
+              // mainAxisSize: MainAxisSize.min,
               children: [
-                Image.asset(
-                  'assets/images/bhakti_logo.png',
-                  width: 150.w,
-                  height: 150.h,
+                // Gap(70.h),
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(top: 180.h),
+                    child: Image.asset(
+                      'assets/images/bhakti_logo.png',
+                      width: 150.w,
+                      height: 150.h,
+                    ),
+                  ),
                 ),
-                SizedBox(height: 90.h),
+                // SizedBox(height: 90.h),
+                // Spacer(),
+                Gap(70.h),
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 40.w),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 40.w,
+                    vertical: 20.h,
+                  ),
                   child: Image.asset('assets/images/splash2.png'),
                 ),
               ],

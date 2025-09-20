@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -14,8 +16,6 @@ class ProfileScreen extends StatelessWidget {
     },
   ];
 
-  
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -24,14 +24,14 @@ class ProfileScreen extends StatelessWidget {
         height: double.infinity,
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/images/home_page.png'),
+            image: AssetImage('assets/newAssets/background.png'),
             fit: BoxFit.cover,
             alignment: Alignment.center,
           ),
         ),
         child: SafeArea(
           child: Padding(
-            padding:  EdgeInsets.symmetric(horizontal:24.sp),
+            padding: EdgeInsets.symmetric(horizontal: 24.sp),
             child: Column(
               // mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -40,7 +40,7 @@ class ProfileScreen extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                     fontSize: 24,
-                    color: Colors.white,
+                    color: AppColor.mahroonColor,
                   ),
                 ),
                 SizedBox(height: 40),
@@ -51,7 +51,7 @@ class ProfileScreen extends StatelessWidget {
                   itemBuilder: (context, index) {
                     final item = links[index];
                     return ListTile(
-                      tileColor: Colors.white.withOpacity(0.8),
+                      tileColor: AppColor.white.withOpacity(0.8),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -64,7 +64,7 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       trailing: Icon(
                         Icons.arrow_forward_ios,
-                               color: AppColor.mahroonColor,
+                        color: AppColor.mahroonColor,
                       ),
                       onTap: () {
                         // _launchUrl(item['url'] ?? '');

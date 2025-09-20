@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
-import 'package:get/utils.dart';
 
 class CommonAppHeader extends StatelessWidget {
   const CommonAppHeader({super.key, this.calledFrom, this.title});
@@ -22,8 +21,14 @@ class CommonAppHeader extends StatelessWidget {
           height: 50.h,
           padding: EdgeInsets.symmetric(horizontal: 12.sp),
           decoration: BoxDecoration(
-            color: AppColor.boxColor.withOpacity(0.9),
-            borderRadius: BorderRadius.circular(8.r),
+            // color: AppColor.boxColor.withOpacity(0.9),
+            gradient: LinearGradient(
+              colors: [AppColor.gradient1, AppColor.gradient2],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(15.r),
+            // border: Border.all(color: AppColor.borderColor, width: 1.h),
           ),
           child: Row(
             children: [
@@ -69,36 +74,50 @@ class CommonAppHeader extends StatelessWidget {
             ],
           ),
         ),
-     calledFrom != 'home'?   Padding(
-          padding: EdgeInsets.symmetric(horizontal: 0.sp),
-          child: Container(
-            // height: 40.h,
-            // width: double.infinity,
-            decoration: BoxDecoration(
-              color: AppColor.boxColor.withOpacity(0.6),
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(15.r),
-                bottomRight: Radius.circular(15.r),
-              ),
-              border: Border(
-                bottom: BorderSide(color: AppColor.boxBorderColor, width: 2.h),
-                left: BorderSide(color: AppColor.boxBorderColor, width: 2.h),
-                right: BorderSide(color: AppColor.boxBorderColor, width: 2.h),
-              ),
-            ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 18.sp, vertical: 5.sp),
-              child: Text(
-                title ?? '',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColor.black,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w400,
+        calledFrom != 'home'
+            ? Padding(
+                padding: EdgeInsets.symmetric(horizontal: 0.sp),
+                child: Container(
+                  // height: 40.h,
+                  // width: double.infinity,
+                  decoration: BoxDecoration(
+                    // color: AppColor.boxColor.withOpacity(0.6),
+                    borderRadius: BorderRadius.only(
+                      bottomLeft: Radius.circular(15.r),
+                      bottomRight: Radius.circular(15.r),
+                    ),
+                    border: Border(
+                      bottom: BorderSide(
+                        color: AppColor.boxBorderColor,
+                        width: 2.h,
+                      ),
+                      left: BorderSide(
+                        color: AppColor.boxBorderColor,
+                        width: 2.h,
+                      ),
+                      right: BorderSide(
+                        color: AppColor.boxBorderColor,
+                        width: 2.h,
+                      ),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 18.sp,
+                      vertical: 5.sp,
+                    ),
+                    child: Text(
+                      title ?? '',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColor.black,
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          ),
-        ) : const SizedBox(),
+              )
+            : const SizedBox(),
       ],
     );
   }

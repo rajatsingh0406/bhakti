@@ -24,7 +24,7 @@ class VratScreen extends StatelessWidget {
         height: double.infinity,
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/images/home_page.png'),
+            image: AssetImage('assets/newAssets/background.png'),
             fit: BoxFit.cover,
             alignment: Alignment.center,
           ),

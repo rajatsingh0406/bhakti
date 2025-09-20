@@ -4,6 +4,7 @@ import 'package:bhakti_bhav/src/presentation/home/home_screen.dart';
 import 'package:bhakti_bhav/src/presentation/japmala/japmala_detail_screen.dart';
 import 'package:bhakti_bhav/src/presentation/japmala/japmala_screen.dart';
 import 'package:bhakti_bhav/src/presentation/login/login_screen.dart';
+import 'package:bhakti_bhav/src/presentation/login/otp_screen.dart';
 import 'package:bhakti_bhav/src/presentation/profile/profile_screen.dart';
 import 'package:bhakti_bhav/src/presentation/rasifal/rasifal_screen.dart';
 import 'package:bhakti_bhav/src/presentation/splash/splash_screen.dart';
@@ -20,6 +21,7 @@ mixin Routes {
 
   static const String initial = '/';
   static const String login = '/login';
+  static const String otp = '/otp';
   static const String home = '/home';
   static const String vrat = '/vrat';
   static const String vratDetail = '/vratDetail';
@@ -35,6 +37,7 @@ mixin Routes {
   static List<GetPage<dynamic>> pages = [
     GetPage(name: initial, page: () => const SplashScreen()),
     GetPage(name: login, page: () => const LoginScreen()),
+    GetPage(name: otp, page: () => const OtpScreen()),
     GetPage(name: home, page: () => const HomeScreen()),
     GetPage(name: vrat, page: () => const VratScreen()),
     GetPage(

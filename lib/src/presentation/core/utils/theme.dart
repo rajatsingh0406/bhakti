@@ -16,7 +16,7 @@ class AppTheme {
   static final ThemeData light = ThemeData(
     brightness: Brightness.light,
     primaryColor: AppColor.primary,
-    scaffoldBackgroundColor: AppColor.primary,
+    scaffoldBackgroundColor: AppColor.white,
     appBarTheme: AppBarTheme(
       backgroundColor: AppColor.saffron,
       foregroundColor: AppColor.white,

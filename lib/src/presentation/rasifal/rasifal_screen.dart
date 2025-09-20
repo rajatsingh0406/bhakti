@@ -4,6 +4,8 @@ import 'package:bhakti_bhav/src/application/home/home_controller.dart';
 import 'package:bhakti_bhav/src/data/model/home/rasifal_model.dart';
 import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/common_app_header.dart';
+import 'package:bhakti_bhav/src/presentation/core/widget/custom_cache_image.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
@@ -22,7 +24,7 @@ class RasifalScreen extends StatelessWidget {
         height: double.infinity,
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/images/home_page.png'),
+            image: AssetImage('assets/newAssets/background.png'),
             fit: BoxFit.cover,
             alignment: Alignment.center,
           ),
@@ -32,9 +34,7 @@ class RasifalScreen extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 10.sp),
             child: Column(
               children: [
-                CommonAppHeader(
-                  title: 'आज का राशिफल (Aaj Ka Rashifal)'
-                ),
+                CommonAppHeader(title: 'आज का राशिफल (Aaj Ka Rashifal)'),
                 Expanded(
                   child: StreamBuilder<List<RashifalModel>>(
                     stream: homeController.fetchRashifalData(),
@@ -78,138 +78,133 @@ class RasifalScreen extends StatelessWidget {
                               );
                               return InkWell(
                                 onTap: () {
-                                  
-                                    showDialog(
-                                      context: context,
-                                      builder: (context) {
-                                        return Dialog(
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              16.r,
-                                            ),
+                                  showDialog(
+                                    context: context,
+                                    builder: (context) {
+                                      return Dialog(
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            16.r,
                                           ),
-                                          child: Padding(
-                                            padding: EdgeInsets.all(16.sp),
-                                            child: Column(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Image.asset(
-                                                  rashifalItem.imageUrl ?? '',
-                                                  height: 60.h,
-                                                  width: 60.h,
+                                        ),
+                                        child: Padding(
+                                          padding: EdgeInsets.all(16.sp),
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              CachedNetworkImage(
+                                                imageUrl:
+                                                    rashifalItem.imageUrl ?? '',
+                                                color: AppColor.mahroonColor,
+                                                height: 60.h,
+                                                width: 60.h,
+                                              ),
+                                              Gap(10.h),
+                                              Text(
+                                                '${rashifalItem.title?[Get.locale?.languageCode] ?? ''} (${rashifalItem.title?['en'] ?? ''})',
+                                                style: TextStyle(
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 18.sp,
                                                   color: AppColor.mahroonColor,
                                                 ),
-                                                Gap(10.h),
-                                                Text(
-                                                  '${rashifalItem.title?[Get.locale?.languageCode] ?? ''} (${rashifalItem.title?['en'] ?? ''})',
-                                                  style: TextStyle(
-                                                    fontWeight: FontWeight.bold,
-                                                    fontSize: 18.sp,
-                                                    color:
-                                                        AppColor.mahroonColor,
-                                                  ),
-                                                  textAlign: TextAlign.center,
-                                                ),
-                                                Gap(10.h),
-                                                ...List<Widget>.from(
-                                                  (rashifalItem
-                                                              .rasifal?[Get
-                                                                  .locale
-                                                                  ?.languageCode]
-                                                              ?.split('\n') ??
-                                                          [])
-                                                      .map(
-                                                        (line) => Row(
-                                                          crossAxisAlignment:
-                                                              CrossAxisAlignment
-                                                                  .start,
-                                                          children: [
-                                                            Text(
-                                                              '• ',
-                                                              style: TextStyle(
-                                                                fontSize: 14.sp,
-                                                                color: AppColor
-                                                                    .mahroonColor,
-                                                              ),
+                                                textAlign: TextAlign.center,
+                                              ),
+                                              Gap(10.h),
+                                              ...List<Widget>.from(
+                                                (rashifalItem
+                                                            .rasifal?[Get
+                                                                .locale
+                                                                ?.languageCode]
+                                                            ?.split('\n') ??
+                                                        [])
+                                                    .map(
+                                                      (line) => Row(
+                                                        crossAxisAlignment:
+                                                            CrossAxisAlignment
+                                                                .start,
+                                                        children: [
+                                                          Text(
+                                                            '• ',
+                                                            style: TextStyle(
+                                                              fontSize: 14.sp,
+                                                              color: AppColor
+                                                                  .mahroonColor,
                                                             ),
-                                                            Expanded(
-                                                              child: Text(
-                                                                line,
-                                                                style: TextStyle(
-                                                                  fontSize:
-                                                                      14.sp,
-                                                                  color: AppColor
-                                                                      .black,
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                ),
-                                                Gap(10.h),
-                                                ...List<Widget>.from(
-                                                  (rashifalItem.rasifal?['en']
-                                                              ?.split('\n') ??
-                                                          [])
-                                                      .map(
-                                                        (line) => Row(
-                                                          crossAxisAlignment:
-                                                              CrossAxisAlignment
-                                                                  .start,
-                                                          children: [
-                                                            Text(
-                                                              '• ',
-                                                              style: TextStyle(
-                                                                fontSize: 14.sp,
-                                                                color: AppColor
-                                                                    .mahroonColor,
-                                                              ),
-                                                            ),
-                                                            Expanded(
-                                                              child: Text(
-                                                                line,
-                                                                style: TextStyle(
-                                                                  fontSize:
-                                                                      14.sp,
-                                                                  color: AppColor
-                                                                      .black,
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                ),
-                                                Gap(20.h),
-                                                ElevatedButton(
-                                                  style: ElevatedButton.styleFrom(
-                                                    backgroundColor:
-                                                        AppColor.mahroonColor,
-                                                    shape: RoundedRectangleBorder(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            24.r,
                                                           ),
+                                                          Expanded(
+                                                            child: Text(
+                                                              line,
+                                                              style: TextStyle(
+                                                                fontSize: 14.sp,
+                                                                color: AppColor
+                                                                    .black,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
                                                     ),
-                                                  ),
-                                                  onPressed: () => Navigator.of(
-                                                    context,
-                                                  ).pop(),
-                                                  child: Text(
-                                                    'Close',
-                                                    style: TextStyle(
-                                                      color: Colors.white,
+                                              ),
+                                              Gap(10.h),
+                                              ...List<Widget>.from(
+                                                (rashifalItem.rasifal?['en']
+                                                            ?.split('\n') ??
+                                                        [])
+                                                    .map(
+                                                      (line) => Row(
+                                                        crossAxisAlignment:
+                                                            CrossAxisAlignment
+                                                                .start,
+                                                        children: [
+                                                          Text(
+                                                            '• ',
+                                                            style: TextStyle(
+                                                              fontSize: 14.sp,
+                                                              color: AppColor
+                                                                  .mahroonColor,
+                                                            ),
+                                                          ),
+                                                          Expanded(
+                                                            child: Text(
+                                                              line,
+                                                              style: TextStyle(
+                                                                fontSize: 14.sp,
+                                                                color: AppColor
+                                                                    .black,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
                                                     ),
+                                              ),
+                                              Gap(20.h),
+                                              ElevatedButton(
+                                                style: ElevatedButton.styleFrom(
+                                                  backgroundColor:
+                                                      AppColor.mahroonColor,
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          24.r,
+                                                        ),
                                                   ),
                                                 ),
-                                              ],
-                                            ),
+                                                onPressed: () =>
+                                                    Navigator.of(context).pop(),
+                                                child: Text(
+                                                  'Close',
+                                                  style: TextStyle(
+                                                    color: Colors.white,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
-                                        );
-                                      },
-                                    );
-                                  
+                                        ),
+                                      );
+                                    },
+                                  );
                                 },
                                 child: Container(
                                   decoration: BoxDecoration(
@@ -228,10 +223,12 @@ class RasifalScreen extends StatelessWidget {
                                         CrossAxisAlignment.center,
                                     children: [
                                       Gap(10.h),
-                                      Image.asset(
-                                        rashifalItem.imageUrl!,
+                                      CustomCacheImage(
+                                        imageUrl: rashifalItem.imageUrl!,
                                         width: 50.h,
                                         height: 50.h,
+                                        color: AppColor.transparentColor,
+                                        borderRadius: BorderRadius.zero,
                                         fit: BoxFit.cover,
                                       ),
                                       Gap(10.h),
