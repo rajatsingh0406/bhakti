@@ -1,10 +1,14 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:bhakti_bhav/src/core/router/routes.dart';
 import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
+import 'package:get/get.dart';
+import 'package:get/get_connect/http/src/utils/utils.dart';
+import 'package:pinput/pinput.dart';
 
 class OtpScreen extends StatefulWidget {
   const OtpScreen({super.key});
@@ -38,14 +42,17 @@ class _OtpScreenState extends State<OtpScreen> {
     });
   }
 
+  final pinController = TextEditingController();
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     return Scaffold(
-      backgroundColor: AppColor.white,
-      body: Container(
-        width: screenWidth,
-        height: double.infinity,
+      // backgroundColor: AppColor.white
+      resizeToAvoidBottomInset: false,
+      body: DecoratedBox(
+        // width: screenWidth,
+        // height: double.infinity,
         decoration: const BoxDecoration(
           image: DecorationImage(
             image: AssetImage('assets/newImages/splash_bg.png'),
@@ -54,6 +61,7 @@ class _OtpScreenState extends State<OtpScreen> {
           ),
         ),
         child: SafeArea(
+          bottom: false,
           child: Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -73,11 +81,11 @@ class _OtpScreenState extends State<OtpScreen> {
                 ),
                 // SizedBox(height: 90.h),
                 // Spacer(),
-                Gap(70.h),
+                // Gap(70.h),
                 Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: 40.w,
-                    vertical: 30.h,
+                    vertical: 20.h,
                   ),
                   child: Container(
                     width: double.infinity,
@@ -86,10 +94,6 @@ class _OtpScreenState extends State<OtpScreen> {
                       vertical: 30.sp,
                     ),
                     decoration: BoxDecoration(
-                      // border: Border.all(
-                      //   color: AppColor.mahroonColor,
-                      //   width: 2.w,
-                      // ),
                       borderRadius: BorderRadius.circular(12.r),
                       color: AppColor.lightOrange.withOpacity(0.5),
                       boxShadow: [
@@ -121,41 +125,28 @@ class _OtpScreenState extends State<OtpScreen> {
                                 fontSize: 12.sp,
                               ),
                         ),
-                        Gap(10.h),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          spacing: 10,
-                          children: List.generate(
-                            4,
-                            (index) => SizedBox(
-                              width: 40,
-                              height: 40,
-                              child: TextField(
-                                textAlign: TextAlign.center,
-                                keyboardType: TextInputType.number,
-                                inputFormatters: [
-                                  LengthLimitingTextInputFormatter(1),
-                                ],
-                                decoration: InputDecoration(
-                                  enabledBorder: OutlineInputBorder(
-                                    borderSide: const BorderSide(
-                                      color: Colors.red,
-                                    ),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderSide: const BorderSide(
-                                      color: Colors.red,
-                                      width: 2,
-                                    ),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
+                        // Gap(10.h),
+                        Pinput(
+                          controller: pinController,
+                          length: 4,
+                          defaultPinTheme: PinTheme(
+                            width: 40.sp,
+                            height: 40.sp,
+                            textStyle: TextStyle(
+                              fontSize: 20.sp,
+                              color: AppColor.textColor,
+                            ),
+                            decoration: BoxDecoration(
+                              border: Border(
+                                bottom: BorderSide(
+                                  color: AppColor.textColor,
+                                  width: 2.w,
                                 ),
                               ),
                             ),
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        Gap(10.h),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -184,6 +175,38 @@ class _OtpScreenState extends State<OtpScreen> {
                               style: const TextStyle(color: Colors.red),
                             ),
                           ],
+                        ),
+                        Gap(20.h),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 45.h,
+                          child: ElevatedButton(
+                            onPressed: () {
+                              if (pinController.text.isNotEmpty) {
+                                Get.toNamed(Routes.home);
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Please enter otp number'),
+                                  ),
+                                );
+                              }
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColor.mahroonColor,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10.r),
+                              ),
+                            ),
+                            child: Text(
+                              'Send Otp',
+                              style: TextStyle(
+                                color: AppColor.white,
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
                         ),
                       ],
                     ),

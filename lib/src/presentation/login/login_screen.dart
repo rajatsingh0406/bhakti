@@ -20,7 +20,7 @@ class _LoginScreenState extends State<LoginScreen> {
   void initState() {
     super.initState();
     // _authController = Get.find<AuthController>();
-    _navigateAfterDelay();
+    // _navigateAfterDelay();
   }
 
   void _navigateAfterDelay() {
@@ -30,6 +30,8 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     });
   }
+
+  final phoneController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -70,9 +72,110 @@ class _LoginScreenState extends State<LoginScreen> {
                 Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: 40.w,
-                    vertical: 20.h,
+                    vertical: 30.h,
                   ),
-                  child: Image.asset('assets/images/splash2.png'),
+                  child: Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 40.sp,
+                      vertical: 30.sp,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12.r),
+                      color: AppColor.lightOrange.withOpacity(0.5),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColor.white.withOpacity(0.6),
+                          spreadRadius: 2,
+                          blurRadius: 5,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Sign In',
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(
+                                color: AppColor.textColor,
+                                fontWeight: FontWeight.bold,
+                              ),
+                        ),
+                        Text(
+                          'Enter your Phone Number',
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: AppColor.textColor,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 16.sp,
+                              ),
+                        ),
+
+                        Gap(10.h),
+                        SizedBox(
+                          height: 45.h,
+                          child: TextFormField(
+                            controller: phoneController,
+                            keyboardType: TextInputType.phone,
+                            decoration: InputDecoration(
+                              hintText: 'Enter Phone Number',
+                              hintStyle: TextStyle(
+                                color: AppColor.textColor.withOpacity(0.6),
+                                fontSize: 14.sp,
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderSide:
+                                    BorderSide(color: AppColor.textColor),
+                                    borderRadius: BorderRadius.circular(10.r)
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderSide:
+                                    BorderSide(color: AppColor.textColor),
+                                    borderRadius: BorderRadius.circular(10.r)
+                              ),
+                            ),
+                          ),
+                        ),
+
+
+                        // Gap(10.h),
+                        Gap(10.h),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 45.h,
+                          child: ElevatedButton(
+                            onPressed: () {
+                              if (phoneController.text.isNotEmpty) {
+                                Get.toNamed(Routes.otp);
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Please enter phone number'),
+                                  ),
+                                );
+                              }
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColor.mahroonColor,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10.r),
+                              ),
+                            ),
+                            child: Text(
+                              'Send Otp',
+                              style: TextStyle(
+                                color: AppColor.white,
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
