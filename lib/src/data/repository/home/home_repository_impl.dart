@@ -29,14 +29,16 @@ class HomeRepositoryImpl implements HomeRepository {
   //   });
   // }
   Stream<List<FeatureCategoryModel>> fetchFeatureCategory() {
-    return fireStore.collection(AppConstant.featureCategory).snapshots().map((
-      snapshot,
-    ) {
-      final list = snapshot.docs.map((doc) {
-        return FeatureCategoryModel.fromMap(doc.data());
-      }).toList();
-      return list.reversed.toList(); // Reverse the list before returning
-    });
+    return fireStore
+        .collection(AppConstant.featureCategory)
+        .orderBy("srNo")
+        .snapshots()
+        .map((snapshot) {
+          final list = snapshot.docs.map((doc) {
+            return FeatureCategoryModel.fromMap(doc.data());
+          }).toList();
+          return list; // Reverse the list before returning
+        });
   }
 
   @override

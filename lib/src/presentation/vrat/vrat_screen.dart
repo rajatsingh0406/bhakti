@@ -24,7 +24,7 @@ class VratScreen extends StatelessWidget {
         height: double.infinity,
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/newAssets/background.png'),
+            image: AssetImage('assets/newAssets/repeat_bg.png'),
             fit: BoxFit.cover,
             alignment: Alignment.center,
           ),
@@ -57,9 +57,9 @@ class VratScreen extends StatelessWidget {
                                 SliverGridDelegateWithFixedCrossAxisCount(
                                   crossAxisCount: 2,
                                   // childAspectRatio: 0.8,
-                                  mainAxisExtent: 110.h,
-                                  crossAxisSpacing: 20,
-                                  mainAxisSpacing: 20,
+                                  mainAxisExtent: 140.h,
+                                  crossAxisSpacing: 20.sp,
+                                  mainAxisSpacing: 20.sp,
                                 ),
                             itemCount: vratList.length,
                             shrinkWrap: true,
@@ -74,8 +74,12 @@ class VratScreen extends StatelessWidget {
                                 },
                                 child: Container(
                                   decoration: BoxDecoration(
-                                    color: AppColor.mahroonColor,
+                                    color: AppColor.white,
                                     borderRadius: BorderRadius.circular(20.r),
+                                    border: Border.all(
+                                      color: AppColor.mahroonColor,
+                                      // width: 1.5.w,
+                                    ),
                                     boxShadow: [
                                       BoxShadow(
                                         color: AppColor.black.withOpacity(0.25),
@@ -116,7 +120,23 @@ class VratScreen extends StatelessWidget {
                                             style: TextStyle(
                                               fontSize: 14.sp,
                                               // fontWeight: FontWeight.bold,
-                                              color: AppColor.white,
+                                              color: AppColor.textColor,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 10.sp,
+                                        ),
+                                        child: Center(
+                                          child: Text(
+                                            vrat.title?['en'] ?? '',
+                                            // textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              fontSize: 12.sp,
+                                              // fontWeight: FontWeight.bold,
+                                              color: AppColor.textColor,
                                             ),
                                           ),
                                         ),

@@ -81,7 +81,7 @@ class CommonAppHeader extends StatelessWidget {
                   // height: 40.h,
                   // width: double.infinity,
                   decoration: BoxDecoration(
-                    // color: AppColor.boxColor.withOpacity(0.6),
+                    color: AppColor.lightOrange.withOpacity(0.6),
                     borderRadius: BorderRadius.only(
                       bottomLeft: Radius.circular(15.r),
                       bottomRight: Radius.circular(15.r),

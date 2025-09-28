@@ -42,7 +42,7 @@ class _SplashScreenState extends State<SplashScreen> {
         height: double.infinity,
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/newImages/splash_bg.png'),
+            image: AssetImage('assets/newAssets/repeat_bg.png'),
             fit: BoxFit.cover,
             alignment: Alignment.center,
           ),
@@ -65,8 +65,6 @@ class _SplashScreenState extends State<SplashScreen> {
                     ),
                   ),
                 ),
-                // SizedBox(height: 90.h),
-                // Spacer(),
                 Gap(70.h),
                 Padding(
                   padding: EdgeInsets.symmetric(

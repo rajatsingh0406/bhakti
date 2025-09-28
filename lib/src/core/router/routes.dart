@@ -8,6 +8,7 @@ import 'package:bhakti_bhav/src/presentation/login/otp_screen.dart';
 import 'package:bhakti_bhav/src/presentation/profile/profile_screen.dart';
 import 'package:bhakti_bhav/src/presentation/rasifal/rasifal_screen.dart';
 import 'package:bhakti_bhav/src/presentation/splash/splash_screen.dart';
+import 'package:bhakti_bhav/src/presentation/subscription/subscription_screen.dart';
 import 'package:bhakti_bhav/src/presentation/vrat/vrat_detail_screen.dart';
 import 'package:bhakti_bhav/src/presentation/vrat/vrat_screen.dart';
 import 'package:bhakti_bhav/src/presentation/wallpaper/wallpaper_detail_screen.dart';
@@ -33,6 +34,7 @@ mixin Routes {
   static const String wallpaper = '/wallpaper';
   static const String wallpaperDetail = '/wallpaperDetail';
   static const String profile = '/profile';
+  static const String subscriptionScreen = '/subscriptionScreen';
 
   static List<GetPage<dynamic>> pages = [
     GetPage(name: initial, page: () => const SplashScreen()),
@@ -76,5 +78,6 @@ mixin Routes {
       },
     ),
     GetPage(name: profile, page: () => const ProfileScreen()),
+    GetPage(name: subscriptionScreen, page: () => const SubscriptionScreen()),
   ];
 }

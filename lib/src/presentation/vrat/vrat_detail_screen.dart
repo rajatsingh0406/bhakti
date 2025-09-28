@@ -1,5 +1,6 @@
 import 'package:bhakti_bhav/src/data/model/home/vrat_model.dart';
 import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
+import 'package:bhakti_bhav/src/presentation/core/widget/common_app_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -19,7 +20,7 @@ class VratDetailScreen extends StatelessWidget {
         height: double.infinity,
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/newAssets/background.png'),
+            image: AssetImage('assets/newAssets/repeat_bg.png'),
             fit: BoxFit.cover,
             alignment: Alignment.center,
           ),
@@ -31,7 +32,9 @@ class VratDetailScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  IconButton(onPressed: ()=> Get.back(), icon: const Icon(Icons.arrow_back,color: AppColor.mahroonColor,)),
+                  CommonAppHeader(
+                    title: vrat.title?[Get.locale?.languageCode] ?? '',
+                  ),
                   Center(
                     child: Text(
                       vrat.title?[Get.locale?.languageCode] ?? '',
@@ -56,7 +59,12 @@ class VratDetailScreen extends StatelessWidget {
                   Gap(10.h),
                   Html(
                     data: vrat.story?[Get.locale?.languageCode] ?? '',
-                    style: {"body": Style(color: AppColor.mahroonColor,fontSize: FontSize(16.sp))},
+                    style: {
+                      "body": Style(
+                        color: AppColor.mahroonColor,
+                        fontSize: FontSize(16.sp),
+                      ),
+                    },
                   ),
                 ],
               ),

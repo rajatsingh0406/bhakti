@@ -21,7 +21,7 @@ class JapmalaScreen extends StatelessWidget {
         height: double.infinity,
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/newAssets/background.png'),
+            image: AssetImage('assets/newAssets/repeat_bg.png'),
             fit: BoxFit.cover,
             alignment: Alignment.center,
           ),

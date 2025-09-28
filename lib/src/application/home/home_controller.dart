@@ -7,6 +7,7 @@ import 'package:bhakti_bhav/src/data/model/home/vrat_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/wallpaper_model.dart';
 import 'package:bhakti_bhav/src/domain/repository/home/home_repository.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class HomeController extends GetxController {
   static HomeController get to => Get.find();
@@ -16,6 +17,8 @@ class HomeController extends GetxController {
 
   RxString selectedCategory = 'All'.obs;
   RxList<WallpaperModel> wallpapers = <WallpaperModel>[].obs;
+  RxBool isSubscribed = false.obs;
+  RxBool isLoggedIn = false.obs;
 
   void changeCategory(String category) {
     selectedCategory.value = category;
@@ -68,5 +71,82 @@ class HomeController extends GetxController {
 
   Stream<List<WallpaperModel>> fetchWallpaperDataByName(String name) {
     return _homeRepository.fetchWallpaperDataByName(name);
+  }
+
+  // Future<bool> checkSubscription() async {
+  //   try {
+  //     // Example: read a subscriptions collection in Firestore by uid
+  //     // final uid = FirebaseAuth.instance.currentUser?.uid;
+  //     // if (uid == null) return false;
+
+  //     // final doc = await FirebaseFirestore.instance
+  //     //     .collection('users')
+  //     //     .doc(uid)
+  //     //     .get();
+
+  //     // final data = doc.data();
+  //     // final bool subscribed = data?['isSubscribed'] == true;
+  //     final bool subscribed = true; // Mocked as true for example
+  //     isSubscribed.value = subscribed;
+  //     return subscribed;
+  //   } catch (_) {
+  //     return isSubscribed.value;
+  //   }
+  // }
+
+  // Future<bool> checkSubscription() async {
+  //   try {
+  //     final prefs = await SharedPreferences.getInstance();
+  //     final subscribed = prefs.getBool('isSubscribed') ?? false;
+  //     isSubscribed.value = subscribed;
+  //     return subscribed;
+  //   } catch (_) {
+  //     return isSubscribed.value;
+  //   }
+  // }
+
+  
+
+  // // Helpers to set flags (call from login/subscription flows for demo)
+  // Future<void> setLoggedIn(bool value) async {
+  //   final prefs = await SharedPreferences.getInstance();
+  //   await prefs.setBool('isLoggedIn', value);
+  // }
+
+  // Future<void> setSubscribed(bool value) async {
+  //   final prefs = await SharedPreferences.getInstance();
+  //   await prefs.setBool('isSubscribed', value);
+  //   isSubscribed.value = value;
+  // }
+
+  // Future<void> getSubscribedStatus() async {
+  //   final prefs = await SharedPreferences.getInstance();
+  //   isSubscribed.value = prefs.getBool('isSubscribed') ?? false;
+  // }
+
+   Future<bool> checkSubscription() async {
+    final prefs = await SharedPreferences.getInstance();
+    final subscribed = prefs.getBool('isSubscribed') ?? false;
+    isSubscribed.value = subscribed;
+    return subscribed;
+  }
+
+  Future<bool> checkLoggedIn() async {
+    final prefs = await SharedPreferences.getInstance();
+    final logged = prefs.getBool('isLoggedIn') ?? false;
+    isLoggedIn.value = logged;
+    return logged;
+  }
+
+  Future<void> setLoggedIn(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('isLoggedIn', value);
+    isLoggedIn.value = value;
+  }
+
+  Future<void> setSubscribed(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('isSubscribed', value);
+    isSubscribed.value = value;
   }
 }

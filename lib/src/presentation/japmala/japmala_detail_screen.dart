@@ -17,7 +17,7 @@ class JapmalaDetailScreen extends StatelessWidget {
         height: double.infinity,
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/newAssets/background.png'),
+            image: AssetImage('assets/newAssets/repeat_bg.png'),
             fit: BoxFit.cover,
             alignment: Alignment.center,
           ),
@@ -42,8 +42,10 @@ class JapmalaDetailScreen extends StatelessWidget {
                             alignment: Alignment.center,
                             children: [
                               Image.asset(
-                                'assets/images/sheet.png',
-                                height: 230.h,
+                                'assets/newAssets/jaapMala_leaf.png',
+                                height: 250.h,
+                                // width: 450.w,
+                                // fit: BoxFit.fitWidth,
                               ),
                               Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -81,18 +83,18 @@ class JapmalaDetailScreen extends StatelessWidget {
                                           fontSize: 18.sp,
                                         ),
                                   ),
-                                  SizedBox(height: 8.h),
-                                  Text(
-                                    '(Om Shree ${name.nameEn} Namo Namah)',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyMedium
-                                        ?.copyWith(
-                                          color: AppColor.mahroonColor,
-                                          fontSize: 14.sp,
-                                        ),
-                                    textAlign: TextAlign.center,
-                                  ),
+                                  // SizedBox(height: 8.h),
+                                  // Text(
+                                  //   '(Om Shree ${name.nameEn} Namo Namah)',
+                                  //   style: Theme.of(context)
+                                  //       .textTheme
+                                  //       .bodyMedium
+                                  //       ?.copyWith(
+                                  //         color: AppColor.mahroonColor,
+                                  //         fontSize: 14.sp,
+                                  //       ),
+                                  //   textAlign: TextAlign.center,
+                                  // ),
                                 ],
                               ),
                             ],

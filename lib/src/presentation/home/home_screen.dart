@@ -3,7 +3,6 @@
 import 'package:bhakti_bhav/l10n/app_localizations.dart';
 import 'package:bhakti_bhav/src/application/home/home_controller.dart';
 import 'package:bhakti_bhav/src/core/router/routes.dart';
-import 'package:bhakti_bhav/src/presentation/calendar/calendar_screen.dart';
 import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/common_app_header.dart';
 import 'package:bhakti_bhav/src/presentation/home/widget/danik_patra_widget.dart';
@@ -25,7 +24,7 @@ class HomeScreen extends StatelessWidget {
         height: double.infinity,
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/newAssets/background.png'),
+            image: AssetImage('assets/newAssets/repeat_bg.png'),
             fit: BoxFit.cover,
             alignment: Alignment.center,
           ),
@@ -101,79 +100,151 @@ class HomeScreen extends StatelessWidget {
                       final featureCategories = snapshot.data ?? [];
                       return Padding(
                         padding: EdgeInsets.symmetric(horizontal: 16.sp),
-                        child: Row(
-                          spacing: 15.sp,
-                          children: featureCategories.map((category) {
-                            return Expanded(
-                              child: InkWell(
-                                onTap: () {
-                                  // Handle category tap
-                                  debugPrint(
-                                    'Category tapped: ${category.title}',
-                                  );
-                                  if (category
-                                          .title['${Get.locale?.languageCode}'] ==
-                                      'हिन्दी कैलेंडर') {
-                                    Get.to(() => CalendarScreen());
-                                  }
-                                  if (category
-                                          .title['${Get.locale?.languageCode}'] ==
-                                      'व्रत कथा') {
+                        child: GridView.builder(
+                          shrinkWrap: true,
+                          physics: NeverScrollableScrollPhysics(),
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 3,
+                                mainAxisSpacing: 20.h,
+                                crossAxisSpacing: 15.w,
+                                childAspectRatio: 0.95,
+                              ),
+                          itemBuilder: (context, index) {
+                            final category = featureCategories[index];
+                            debugPrint(
+                              'Feature category: ${category.imageUrl}',
+                            );
+                            return InkWell(
+                              onTap: () async {
+                                // Handle category tap
+
+                                void openCategory() {
+                                  final title =
+                                      category
+                                          .title['${Get.locale?.languageCode}'] ??
+                                      '';
+                                  if (title == 'हिन्दी कैलेंडर') {
+                                    Get.toNamed(Routes.calendar);
+                                  } else if (title == 'व्रत कथा') {
+                                    Get.toNamed('/vrat');
+                                  } else if (title == 'जप माला') {
+                                    Get.toNamed('/japmala');
+                                  } else {
+                                    debugPrint('Open category: $title');
                                     Get.toNamed('/vrat');
                                   }
-                                  if (category
-                                          .title['${Get.locale?.languageCode}'] ==
-                                      'जप माला') {
-                                    Get.toNamed('/japmala');
-                                  }
-                                },
-                                child: Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 15.sp,
-                                    vertical: 10.sp,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColor.white,
-                                    borderRadius: BorderRadius.circular(15.r),
-                                    border: Border.all(
-                                      color: AppColor.borderColor,
-                                      width: 1.sp,
-                                    ),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: AppColor.black.withOpacity(0.25),
-                                        blurRadius: 4.r,
-                                        offset: Offset(0, 2.h),
-                                      ),
-                                    ],
-                                  ),
+                                }
 
-                                  child: Column(
-                                    children: [
-                                      Image.asset(
-                                        category.imageUrl,
-                                        height: 40.sp,
-                                        width: 40.sp,
-                                      ),
-                                      Gap(5.sp),
-                                      Text(
-                                        category.title['${Get.locale?.languageCode}'] ??
-                                            '',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyMedium
-                                            ?.copyWith(
-                                              color: AppColor.textColor,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: 14.sp,
-                                            ),
-                                      ),
-                                    ],
+                                // final bool isPaid =
+                                //     category.isPaid ??
+                                //     false; // set true to test paid flow
+                                // if (!isPaid) {
+                                //   openCategory();
+                                //   return;
+                                // }
+                                // openCategory();
+
+                                final loggedIn = await homeController
+                                    .checkLoggedIn();
+                                final subscribed = await homeController
+                                    .checkSubscription();
+
+                                debugPrint('Logged in status: $loggedIn');
+                                debugPrint('Subscription status: $subscribed');
+
+                                if (loggedIn && subscribed) {
+                                  openCategory();
+                                  return;
+                                }
+
+                                if (loggedIn && !subscribed) {
+                                  Get.defaultDialog(
+                                    title: 'Subscription Required',
+                                    middleText:
+                                        'Please subscribe to access this feature.',
+                                    textConfirm: 'Subscribe',
+                                    textCancel: 'Cancel',
+                                    onConfirm: () {
+                                      Get.back();
+                                      Get.toNamed(Routes.subscriptionScreen);
+                                    },
+                                  );
+                                  return;
+                                }
+
+                                // not logged in
+                                Get.defaultDialog(
+                                  title: 'Login Required',
+                                  middleText:
+                                      'Please log in to access this feature.',
+                                  textConfirm: 'Login',
+                                  textCancel: 'Cancel',
+                                  onConfirm: () {
+                                    Get.back();
+                                    Get.toNamed(Routes.login);
+                                  },
+                                );
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 10.sp,
+                                  vertical: 10.sp,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColor.white,
+                                  borderRadius: BorderRadius.circular(15.r),
+                                  border: Border.all(
+                                    color: AppColor.borderColor,
+                                    width: 1.sp,
                                   ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppColor.black.withOpacity(0.25),
+                                      blurRadius: 4.r,
+                                      offset: Offset(0, 2.h),
+                                    ),
+                                  ],
+                                ),
+
+                                child: Column(
+                                  children: [
+                                    Image.asset(
+                                      category.imageUrl,
+                                      height: 40.sp,
+                                      width: 40.sp,
+                                    ),
+                                    Gap(5.sp),
+                                    Text(
+                                      category.title['${Get.locale?.languageCode}'] ??
+                                          '',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(
+                                            color: AppColor.textColor,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 14.sp,
+                                          ),
+                                    ),
+                                    // Gap(5.h),
+                                    Text(
+                                      category.title['en'] ?? '',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(
+                                            color: AppColor.textColor,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 12.sp,
+                                          ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             );
-                          }).toList(),
+                          },
+                          itemCount: featureCategories.length,
                         ),
                       );
                     },
