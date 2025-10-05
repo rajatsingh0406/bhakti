@@ -1,89 +1,153 @@
-class JapMala {
-  final int count;
-  final DateTime createdAt;
-  final Description description;
-  final String id;
-  final List<NameEntry> names;
+// To parse this JSON data, do
+//
+//     final japMalaModel = japMalaModelFromJson(jsonString);
 
-  JapMala({
-    required this.count,
-    required this.createdAt,
-    required this.description,
-    required this.id,
-    required this.names,
-  });
+import 'dart:convert';
 
-  factory JapMala.fromMap(Map<String, dynamic> map) {
-    return JapMala(
-      count: map['count'] ?? 0,
-      createdAt: DateTime.parse(map['createdAt']),
-      description: Description.fromMap(map['description']),
-      id: map['id'] ?? '',
-      names: map['names'] != null
-          ? List<NameEntry>.from(
-              map['names'].map((x) => NameEntry.fromMap(x)))
-          : [],
+JapMalaModel japMalaModelFromJson(String str) => JapMalaModel.fromJson(json.decode(str));
+
+String japMalaModelToJson(JapMalaModel data) => json.encode(data.toJson());
+
+class JapMalaModel {
+    String? status;
+    int? code;
+    String? message;
+    List<JapMalaData>? data;
+
+    JapMalaModel({
+        this.status,
+        this.code,
+        this.message,
+        this.data,
+    });
+
+    factory JapMalaModel.fromJson(Map<String, dynamic> json) => JapMalaModel(
+        status: json["status"],
+        code: json["code"],
+        message: json["message"],
+        data: json["data"] == null ? [] : List<JapMalaData>.from(json["data"]!.map((x) => JapMalaData.fromJson(x))),
     );
-  }
 
-  Map<String, dynamic> toMap() {
-    return {
-      'count': count,
-      'createdAt': createdAt.toIso8601String(),
-      'description': description.toMap(),
-      'id': id,
-      'names': names.map((x) => x.toMap()).toList(),
+    Map<String, dynamic> toJson() => {
+        "status": status,
+        "code": code,
+        "message": message,
+        "data": data == null ? [] : List<dynamic>.from(data!.map((x) => x.toJson())),
     };
-  }
+}
+
+class JapMalaData {
+    String? id;
+    String? datumId;
+    Description? title;
+    Description? description;
+    List<Name>? names;
+    String? type;
+    int? count;
+    bool? active;
+    String? createdAt;
+    String? updatedAt;
+    int? v;
+    String? imageUrl;
+    String? accessType;
+    String? uid;
+
+    JapMalaData({
+        this.id,
+        this.datumId,
+        this.title,
+        this.description,
+        this.names,
+        this.type,
+        this.count,
+        this.active,
+        this.createdAt,
+        this.updatedAt,
+        this.v,
+        this.imageUrl,
+        this.accessType,
+        this.uid,
+    });
+
+    factory JapMalaData.fromJson(Map<String, dynamic> json) => JapMalaData(
+        id: json["_id"],
+        datumId: json["id"],
+        title: json["title"] == null ? null : Description.fromJson(json["title"]),
+        description: json["description"] == null ? null : Description.fromJson(json["description"]),
+        names: json["names"] == null ? [] : List<Name>.from(json["names"]!.map((x) => Name.fromJson(x))),
+        type: json["type"],
+        count: json["count"],
+        active: json["active"],
+        createdAt: json["createdAt"],
+        updatedAt: json["updatedAt"],
+        v: json["__v"],
+        imageUrl: json["imageUrl"],
+        accessType: json["accessType"],
+        uid: json["uid"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "_id": id,
+        "id": datumId,
+        "title": title?.toJson(),
+        "description": description?.toJson(),
+        "names": names == null ? [] : List<dynamic>.from(names!.map((x) => x.toJson())),
+        "type": type,
+        "count": count,
+        "active": active,
+        "createdAt": createdAt,
+        "updatedAt": updatedAt,
+        "__v": v,
+        "imageUrl": imageUrl,
+        "accessType": accessType,
+        "uid": uid,
+    };
 }
 
 class Description {
-  final String en;
-  final String hi;
+    String? en;
+    String? hi;
 
-  Description({required this.en, required this.hi});
+    Description({
+        this.en,
+        this.hi,
+    });
 
-  factory Description.fromMap(Map<String, dynamic> map) {
-    return Description(
-      en: map['en'] ?? '',
-      hi: map['hi'] ?? '',
+    factory Description.fromJson(Map<String, dynamic> json) => Description(
+        en: json["en"],
+        hi: json["hi"],
     );
-  }
 
-  Map<String, dynamic> toMap() {
-    return {
-      'en': en,
-      'hi': hi,
+    Map<String, dynamic> toJson() => {
+        "en": en,
+        "hi": hi,
     };
-  }
 }
 
-class NameEntry {
-  final String nameEn;
-  final String nameHi;
-  final String meaningEn;
-  final String meaningHi;
+class Name {
+    Description? name;
+    Description? meaning;
+    String? id;
+    String? nameId;
 
-  NameEntry({
-    required this.nameEn,
-    required this.nameHi,
-    required this.meaningEn,
-    required this.meaningHi,
-  });
+    Name({
+        this.name,
+        this.meaning,
+        this.id,
+        this.nameId,
+    });
 
-  factory NameEntry.fromMap(Map<String, dynamic> map) {
-    return NameEntry(
-      nameEn: map['name']?['en'] ?? '',
-      nameHi: map['name']?['hi'] ?? '',
-      meaningEn: map['meaning']?['en'] ?? '',
-      meaningHi: map['meaning']?['hi'] ?? '',
+    factory Name.fromJson(Map<String, dynamic> json) => Name(
+        name: json["name"] == null ? null : Description.fromJson(json["name"]),
+        meaning: json["meaning"] == null ? null : Description.fromJson(json["meaning"]),
+        id: json["_id"],
+        nameId: json["id"],
     );
-  }
 
-  Map<String, dynamic> toMap() {
-    return {
-      'name': {'en': nameEn, 'hi': nameHi},
-      'meaning': {'en': meaningEn, 'hi': meaningHi},
+    Map<String, dynamic> toJson() => {
+        "name": name?.toJson(),
+        "meaning": meaning?.toJson(),
+        "_id": id,
+        "id": nameId,
     };
-  }
 }

@@ -113,29 +113,11 @@ abstract class AppLocalizations {
   /// **'Home'**
   String get home;
 
-  /// No description provided for @day.
+  /// No description provided for @tithi.
   ///
   /// In en, this message translates to:
-  /// **'Day'**
-  String get day;
-
-  /// No description provided for @date.
-  ///
-  /// In en, this message translates to:
-  /// **'Date'**
-  String get date;
-
-  /// No description provided for @saturday.
-  ///
-  /// In en, this message translates to:
-  /// **'Saturday'**
-  String get saturday;
-
-  /// No description provided for @saptami.
-  ///
-  /// In en, this message translates to:
-  /// **'Saptami'**
-  String get saptami;
+  /// **'Tithi'**
+  String get tithi;
 
   /// No description provided for @nakshatra.
   ///
@@ -143,11 +125,11 @@ abstract class AppLocalizations {
   /// **'Nakshatra'**
   String get nakshatra;
 
-  /// No description provided for @vishakha.
+  /// No description provided for @paksha.
   ///
   /// In en, this message translates to:
-  /// **'Vishakha'**
-  String get vishakha;
+  /// **'Paksha'**
+  String get paksha;
 
   /// No description provided for @karana.
   ///

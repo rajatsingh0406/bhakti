@@ -1,10 +1,19 @@
+import 'package:bhakti_bhav/src/data/model/calendar/panchang_calendar_model.dart';
+import 'package:bhakti_bhav/src/data/model/chalisa/chalisa_model..dart';
+import 'package:bhakti_bhav/src/data/model/chalisa/single_chalisa_model.dart';
+import 'package:bhakti_bhav/src/data/model/home/day_thought_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/feature_category_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/jaap_mala_model.dart';
-import 'package:bhakti_bhav/src/data/model/home/panchang_calendar_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/rasifal_model.dart';
+import 'package:bhakti_bhav/src/data/model/home/single_wallpaper_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/thought_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/vrat_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/wallpaper_model.dart';
+import 'package:bhakti_bhav/src/data/model/katha/katha_model.dart';
+import 'package:bhakti_bhav/src/data/model/katha/single_katha_model.dart';
+import 'package:bhakti_bhav/src/data/model/mantra/mantra_model.dart';
+import 'package:bhakti_bhav/src/data/model/mantra/single_mantra_model.dart';
+import 'package:bhakti_bhav/src/data/model/panchang/daily_panchang_model.dart';
 import 'package:bhakti_bhav/src/domain/repository/home/home_repository.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,7 +25,7 @@ class HomeController extends GetxController {
   HomeController(this._homeRepository);
 
   RxString selectedCategory = 'All'.obs;
-  RxList<WallpaperModel> wallpapers = <WallpaperModel>[].obs;
+  Rx<WallpaperModel?> wallpapers = Rx<WallpaperModel?>(null);
   RxBool isSubscribed = false.obs;
   RxBool isLoggedIn = false.obs;
 
@@ -32,11 +41,12 @@ class HomeController extends GetxController {
   }
 
   void _loadWallpapers() {
-    Stream<List<WallpaperModel>> stream = selectedCategory.value == 'All'
-        ? fetchWallpaperData()
-        : fetchWallpaperDataByName(selectedCategory.value);
+    Future<WallpaperModel?> future = fetchWallpaperData();
+    // selectedCategory.value == 'All'
+    //     ? fetchWallpaperData()
+    //     : fetchWallpaperDataByName(selectedCategory.value);
 
-    stream.listen((data) {
+    future.then((data) {
       wallpapers.value = data;
     });
   }
@@ -45,32 +55,71 @@ class HomeController extends GetxController {
     return _homeRepository.fetchFeatureCategory();
   }
 
-  Stream<List<PanchangCalendarModel>> fetchPanchangCalendar() {
-    return _homeRepository.fetchPanchangCalendar();
+  // Stream<List<panchang.PanchangCalendarModel>> fetchPanchangCalendar() {
+  //   return _homeRepository.fetchPanchangCalendar();
+  // }
+
+  Future<PanchangCalendarModel> fetchPanchangCalendarData() {
+    return _homeRepository.fetchPanchangCalendarData();
   }
 
   Stream<List<ThoughtModel>> fetchThoughts() {
     return _homeRepository.fetchThoughts();
   }
 
+  Future<DayThoughtModel?> fetchDayThoughtData() {
+    return _homeRepository.fetchDayThoughtData();
+  }
+
   Stream<List<VratModel>> fetchVratData() {
     return _homeRepository.fetchVratData();
   }
 
-  Stream<List<RashifalModel>> fetchRashifalData() {
+  Future<RashifalModel?> fetchRashifalData() {
     return _homeRepository.fetchRashifalData();
   }
 
-  Stream<List<JapMala>> fetchJapMalaData() {
+  Future<JapMalaModel> fetchJapMalaData() {
     return _homeRepository.fetchJapMalaData();
   }
 
-  Stream<List<WallpaperModel>> fetchWallpaperData() {
+  Future<WallpaperModel?> fetchWallpaperData() {
     return _homeRepository.fetchWallpaperData();
   }
 
-  Stream<List<WallpaperModel>> fetchWallpaperDataByName(String name) {
-    return _homeRepository.fetchWallpaperDataByName(name);
+  // Future  <List<WallpaperModel>> fetchWallpaperDataByName(String name) {
+  //   return _homeRepository.fetchWallpaperDataByName(name);
+  // }
+  Future<SingleWallpaperModel?> fetchSingleWallpaperData(String wallpaperId) {
+    return _homeRepository.fetchSingleWallpaperData(wallpaperId);
+  }
+
+  Future<DailyPanchangModel?> fetchDailyPanchangData() {
+    return _homeRepository.fetchDailyPanchangData();
+  }
+
+  Future<KathaModel?> fetchKathaData() {
+    return _homeRepository.fetchKathaData();
+  }
+
+  Future<SingleKathaModel?> fetchSingleKathaData(String kathaId) {
+    return _homeRepository.fetchSingleKathaData(kathaId);
+  }
+
+  Future<ChalisaModel?> fetchChalisaData() {
+    return _homeRepository.fetchChalisaData();
+  }
+
+  Future<SingleChalisaModel?> fetchSingleChalisaData(String chalisaId) {
+    return _homeRepository.fetchSingleChalisaData(chalisaId);
+  }
+
+  Future<MantraModel?> fetchMantraData() {
+    return _homeRepository.fetchMantraData();
+  }
+
+  Future<SingleMantraModel?> fetchSingleMantraData(String mantraId) {
+    return _homeRepository.fetchSingleMantraData(mantraId);
   }
 
   // Future<bool> checkSubscription() async {
@@ -105,8 +154,6 @@ class HomeController extends GetxController {
   //   }
   // }
 
-  
-
   // // Helpers to set flags (call from login/subscription flows for demo)
   // Future<void> setLoggedIn(bool value) async {
   //   final prefs = await SharedPreferences.getInstance();
@@ -124,7 +171,7 @@ class HomeController extends GetxController {
   //   isSubscribed.value = prefs.getBool('isSubscribed') ?? false;
   // }
 
-   Future<bool> checkSubscription() async {
+  Future<bool> checkSubscription() async {
     final prefs = await SharedPreferences.getInstance();
     final subscribed = prefs.getBool('isSubscribed') ?? false;
     isSubscribed.value = subscribed;

@@ -5,7 +5,6 @@ import 'package:bhakti_bhav/src/data/model/home/rasifal_model.dart';
 import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/common_app_header.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/custom_cache_image.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
@@ -36,25 +35,26 @@ class RasifalScreen extends StatelessWidget {
               children: [
                 CommonAppHeader(title: 'आज का राशिफल (Aaj Ka Rashifal)'),
                 Expanded(
-                  child: StreamBuilder<List<RashifalModel>>(
-                    stream: homeController.fetchRashifalData(),
+                  child: FutureBuilder<RashifalModel?>(
+                    future: homeController.fetchRashifalData(),
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
                         return const Center(child: CircularProgressIndicator());
                       } else if (snapshot.hasError) {
                         return Center(child: Text('Error: ${snapshot.error}'));
-                      } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                      } else if (!snapshot.hasData) {
                         return Center(
                           child: Text('No Rashifal data available'),
                         );
                       } else {
                         // final rashifal = snapshot.data!;
-                        final List<RashifalItem> rashifalItems = snapshot.data!
-                            .expand(
-                              (model) => (model.rashifal?.values ?? [])
-                                  .cast<RashifalItem>(),
-                            )
-                            .toList();
+                        // final List<Point> rashifalItems = snapshot.data?.data
+                        //     ?.expand(
+                        //       (model) => (model.points ?? [])
+                        //           .cast<Point>(),
+                        //     )
+                        //     .toList();
+                        final rashifalItems = snapshot.data?.data ?? [];
                         return Padding(
                           padding: EdgeInsets.symmetric(
                             horizontal: 20.sp,
@@ -65,7 +65,7 @@ class RasifalScreen extends StatelessWidget {
                                 SliverGridDelegateWithFixedCrossAxisCount(
                                   crossAxisCount: 3,
                                   // childAspectRatio: 0.8,
-                                  mainAxisExtent: 110.h,
+                                  mainAxisExtent: 115.h,
                                   crossAxisSpacing: 20,
                                   mainAxisSpacing: 20,
                                 ),
@@ -73,138 +73,154 @@ class RasifalScreen extends StatelessWidget {
                             shrinkWrap: true,
                             itemBuilder: (context, index) {
                               final rashifalItem = rashifalItems[index];
-                              debugPrint(
-                                'Rashifal Item: ${rashifalItem.imageUrl}',
-                              );
+                              // debugPrint(
+                              //   'Rashifal Item: ${rashifalItem.id}',
+                              // );
                               return InkWell(
                                 onTap: () {
-                                  showDialog(
-                                    context: context,
-                                    builder: (context) {
-                                      return Dialog(
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            16.r,
-                                          ),
-                                        ),
-                                        child: Padding(
-                                          padding: EdgeInsets.all(16.sp),
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              CachedNetworkImage(
-                                                imageUrl:
-                                                    rashifalItem.imageUrl ?? '',
-                                                color: AppColor.mahroonColor,
-                                                height: 60.h,
-                                                width: 60.h,
-                                              ),
-                                              Gap(10.h),
-                                              Text(
-                                                '${rashifalItem.title?[Get.locale?.languageCode] ?? ''} (${rashifalItem.title?['en'] ?? ''})',
-                                                style: TextStyle(
-                                                  fontWeight: FontWeight.bold,
-                                                  fontSize: 18.sp,
-                                                  color: AppColor.mahroonColor,
-                                                ),
-                                                textAlign: TextAlign.center,
-                                              ),
-                                              Gap(10.h),
-                                              ...List<Widget>.from(
-                                                (rashifalItem
-                                                            .rasifal?[Get
-                                                                .locale
-                                                                ?.languageCode]
-                                                            ?.split('\n') ??
-                                                        [])
-                                                    .map(
-                                                      (line) => Row(
-                                                        crossAxisAlignment:
-                                                            CrossAxisAlignment
-                                                                .start,
-                                                        children: [
-                                                          Text(
-                                                            '• ',
-                                                            style: TextStyle(
-                                                              fontSize: 14.sp,
-                                                              color: AppColor
-                                                                  .mahroonColor,
-                                                            ),
-                                                          ),
-                                                          Expanded(
-                                                            child: Text(
-                                                              line,
-                                                              style: TextStyle(
-                                                                fontSize: 14.sp,
-                                                                color: AppColor
-                                                                    .black,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                              ),
-                                              Gap(10.h),
-                                              ...List<Widget>.from(
-                                                (rashifalItem.rasifal?['en']
-                                                            ?.split('\n') ??
-                                                        [])
-                                                    .map(
-                                                      (line) => Row(
-                                                        crossAxisAlignment:
-                                                            CrossAxisAlignment
-                                                                .start,
-                                                        children: [
-                                                          Text(
-                                                            '• ',
-                                                            style: TextStyle(
-                                                              fontSize: 14.sp,
-                                                              color: AppColor
-                                                                  .mahroonColor,
-                                                            ),
-                                                          ),
-                                                          Expanded(
-                                                            child: Text(
-                                                              line,
-                                                              style: TextStyle(
-                                                                fontSize: 14.sp,
-                                                                color: AppColor
-                                                                    .black,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                              ),
-                                              Gap(20.h),
-                                              ElevatedButton(
-                                                style: ElevatedButton.styleFrom(
-                                                  backgroundColor:
-                                                      AppColor.mahroonColor,
-                                                  shape: RoundedRectangleBorder(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          24.r,
-                                                        ),
-                                                  ),
-                                                ),
-                                                onPressed: () =>
-                                                    Navigator.of(context).pop(),
-                                                child: Text(
-                                                  'Close',
-                                                  style: TextStyle(
-                                                    color: Colors.white,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      );
-                                    },
+                                  debugPrint(
+                                    'this is the rashifal item tap $rashifalItem',
                                   );
+                                  // showDialog(
+                                  //   context: context,
+                                  //   builder: (context) {
+                                  //     final List<String> hiPoints =
+                                  //         (rashifalItem.points?.isNotEmpty ??
+                                  //             false)
+                                  //         ? List<String>.from(
+                                  //             (rashifalItem.points!.first.hi ??
+                                  //                 const <String>[]),
+                                  //           )
+                                  //         : const <String>[];
+
+                                  //     final List<String> enPoints =
+                                  //         (rashifalItem.points?.isNotEmpty ??
+                                  //             false)
+                                  //         ? List<String>.from(
+                                  //             (rashifalItem.points!.first.en ??
+                                  //                 const <String>[]),
+                                  //           )
+                                  //         : const <String>[];
+
+                                  //     return Dialog(
+                                  //       shape: RoundedRectangleBorder(
+                                  //         borderRadius: BorderRadius.circular(
+                                  //           16.r,
+                                  //         ),
+                                  //       ),
+                                  //       child: Padding(
+                                  //         padding: EdgeInsets.all(16.sp),
+                                  //         child: Column(
+                                  //           mainAxisSize: MainAxisSize.min,
+                                  //           children: [
+                                  //             CachedNetworkImage(
+                                  //               imageUrl: '',
+                                  //               color: AppColor.mahroonColor,
+                                  //               height: 60.h,
+                                  //               width: 60.h,
+                                  //             ),
+                                  //             Gap(10.h),
+                                  //             Text(
+                                  //               '${rashifalItem.rashi?.name?.hi ?? ''} (${rashifalItem.rashi?.name?.en ?? ''})',
+                                  //               style: TextStyle(
+                                  //                 fontWeight: FontWeight.bold,
+                                  //                 fontSize: 18.sp,
+                                  //                 color: AppColor.mahroonColor,
+                                  //               ),
+                                  //               textAlign: TextAlign.center,
+                                  //             ),
+                                  //             Gap(10.h),
+                                  //             // Hindi bullets
+                                  //             if (hiPoints.isNotEmpty) ...[
+                                  //               ...hiPoints.map(
+                                  //                 (line) => Row(
+                                  //                   crossAxisAlignment:
+                                  //                       CrossAxisAlignment
+                                  //                           .start,
+                                  //                   children: [
+                                  //                     Text(
+                                  //                       '• ',
+                                  //                       style: TextStyle(
+                                  //                         fontSize: 18.sp,
+                                  //                         color: AppColor
+                                  //                             .mahroonColor,
+                                  //                       ),
+                                  //                     ),
+                                  //                     Expanded(
+                                  //                       child: Text(
+                                  //                         line,
+                                  //                         style: Theme.of(context)
+                                  //                             .textTheme
+                                  //                             .bodyMedium
+                                  //                             ?.copyWith(
+                                  //                               fontSize: 14.sp,
+                                  //                               color: AppColor
+                                  //                                   .textColor,
+                                  //                             ),
+                                  //                       ),
+                                  //                     ),
+                                  //                   ],
+                                  //                 ),
+                                  //               ),
+                                  //             ],
+
+                                  //             Gap(10.h),
+                                  //             ...enPoints.map(
+                                  //               (line) => Row(
+                                  //                 crossAxisAlignment:
+                                  //                     CrossAxisAlignment.start,
+                                  //                 children: [
+                                  //                   Text(
+                                  //                     '• ',
+                                  //                     style: TextStyle(
+                                  //                       fontSize: 18.sp,
+                                  //                       color: AppColor
+                                  //                           .mahroonColor,
+                                  //                     ),
+                                  //                   ),
+                                  //                   Expanded(
+                                  //                     child: Text(
+                                  //                       line,
+                                  //                       style: Theme.of(context)
+                                  //                           .textTheme
+                                  //                           .bodyMedium
+                                  //                           ?.copyWith(
+                                  //                             fontSize: 14.sp,
+                                  //                             color: AppColor
+                                  //                                 .textColor,
+                                  //                           ),
+                                  //                     ),
+                                  //                   ),
+                                  //                 ],
+                                  //               ),
+                                  //             ),
+                                  //             Gap(20.h),
+                                  //             ElevatedButton(
+                                  //               style: ElevatedButton.styleFrom(
+                                  //                 backgroundColor:
+                                  //                     AppColor.mahroonColor,
+                                  //                 shape: RoundedRectangleBorder(
+                                  //                   borderRadius:
+                                  //                       BorderRadius.circular(
+                                  //                         24.r,
+                                  //                       ),
+                                  //                 ),
+                                  //               ),
+                                  //               onPressed: () =>
+                                  //                   Navigator.of(context).pop(),
+                                  //               child: Text(
+                                  //                 'Close',
+                                  //                 style: TextStyle(
+                                  //                   color: Colors.white,
+                                  //                 ),
+                                  //               ),
+                                  //             ),
+                                  //           ],
+                                  //         ),
+                                  //       ),
+                                  //     );
+                                  //   },
+                                  // );
                                 },
                                 child: Container(
                                   decoration: BoxDecoration(
@@ -224,49 +240,49 @@ class RasifalScreen extends StatelessWidget {
                                     children: [
                                       Gap(10.h),
                                       CustomCacheImage(
-                                        imageUrl: rashifalItem.imageUrl!,
+                                        imageUrl: rashifalItem.imageUrl ?? '',
                                         width: 50.h,
                                         height: 50.h,
                                         color: AppColor.transparentColor,
                                         borderRadius: BorderRadius.zero,
                                         fit: BoxFit.cover,
                                       ),
-                                      Gap(10.h),
+                                      Gap(5.h),
+
                                       Padding(
                                         padding: EdgeInsets.symmetric(
                                           horizontal: 10.sp,
                                         ),
                                         child: Center(
                                           child: Text(
-                                            rashifalItem.title?[Get
-                                                    .locale
-                                                    ?.languageCode] ??
-                                                '',
+                                            rashifalItem.name?.en ?? '',
                                             // textAlign: TextAlign.center,
                                             style: TextStyle(
-                                              fontSize: 14.sp,
+                                              fontSize: 13.sp,
                                               // fontWeight: FontWeight.bold,
                                               color: AppColor.white,
                                             ),
                                           ),
                                         ),
                                       ),
+                                      Gap(5.h),
                                       Padding(
                                         padding: EdgeInsets.symmetric(
                                           horizontal: 10.sp,
                                         ),
                                         child: Center(
                                           child: Text(
-                                            rashifalItem.title?['en'] ?? '',
+                                            rashifalItem.name?.hi ?? '',
                                             // textAlign: TextAlign.center,
                                             style: TextStyle(
-                                              fontSize: 12.sp,
+                                              fontSize: 13.sp,
                                               // fontWeight: FontWeight.bold,
                                               color: AppColor.white,
                                             ),
                                           ),
                                         ),
                                       ),
+                                      Gap(5.h),
                                     ],
                                   ),
                                 ),

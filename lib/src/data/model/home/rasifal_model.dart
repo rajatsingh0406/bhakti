@@ -1,62 +1,105 @@
+// To parse this JSON data, do
+//
+//     final rashifalModel = rashifalModelFromJson(jsonString);
+
+import 'dart:convert';
+
+RashifalModel rashifalModelFromJson(String str) => RashifalModel.fromJson(json.decode(str));
+
+String rashifalModelToJson(RashifalModel data) => json.encode(data.toJson());
+
 class RashifalModel {
-  String? id;
-  String? imageUrl;
-  Map<String, RashifalItem>? rashifal;
+    String? status;
+    int? code;
+    String? message;
+    List<Datum>? data;
 
-  RashifalModel({
-    this.id,
-    this.imageUrl,
-    this.rashifal,
-  });
+    RashifalModel({
+        this.status,
+        this.code,
+        this.message,
+        this.data,
+    });
 
-  /// From Firestore (Map -> Model)
-  factory RashifalModel.fromMap(Map<String, dynamic> map) {
-    return RashifalModel(
-      id: map['id'] as String?,
-      imageUrl: map['imageUrl'] as String?,
-      rashifal: (map['rashifal'] as Map?)?.map(
-        (k, v) => MapEntry(
-          k.toString(),
-          RashifalItem.fromMap(v as Map<String, dynamic>),
-        ),
-      ),
+    factory RashifalModel.fromJson(Map<String, dynamic> json) => RashifalModel(
+        status: json["status"],
+        code: json["code"],
+        message: json["message"],
+        data: json["data"] == null ? [] : List<Datum>.from(json["data"]!.map((x) => Datum.fromJson(x))),
     );
-  }
 
-  /// To Firestore (Model -> Map)
-  Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'imageUrl': imageUrl,
-      'rashifal': rashifal?.map((k, v) => MapEntry(k, v.toMap())),
+    Map<String, dynamic> toJson() => {
+        "status": status,
+        "code": code,
+        "message": message,
+        "data": data == null ? [] : List<dynamic>.from(data!.map((x) => x.toJson())),
     };
-  }
 }
 
-class RashifalItem {
-  Map<String, String>? title;
-  Map<String, String>? rasifal;
-  String? imageUrl;
+class Datum {
+    String? accessType;
+    String? id;
+    String? key;
+    Name? name;
+    String? createdAt;
+    String? updatedAt;
+    int? v;
+    String? imageUrl;
 
-  RashifalItem({
-    this.title,
-    this.rasifal,
-    this.imageUrl,
-  });
+    Datum({
+        this.accessType,
+        this.id,
+        this.key,
+        this.name,
+        this.createdAt,
+        this.updatedAt,
+        this.v,
+        this.imageUrl,
+    });
 
-  factory RashifalItem.fromMap(Map<String, dynamic> map) {
-    return RashifalItem(
-      title: (map['title'] as Map?)?.map((k, v) => MapEntry(k.toString(), v.toString())),
-      rasifal: (map['rasifal'] as Map?)?.map((k, v) => MapEntry(k.toString(), v.toString())),
-      imageUrl: map['imageUrl'] as String?,
+    factory Datum.fromJson(Map<String, dynamic> json) => Datum(
+        accessType: json["accessType"],
+        id: json["_id"],
+        key: json["key"],
+        name: json["name"] == null ? null : Name.fromJson(json["name"]),
+        createdAt: json["createdAt"],
+        updatedAt: json["updatedAt"],
+        v: json["__v"],
+        imageUrl: json["imageUrl"],
     );
-  }
 
-  Map<String, dynamic> toMap() {
-    return {
-      'title': title,
-      'rasifal': rasifal,
-      'imageUrl': imageUrl,
+    Map<String, dynamic> toJson() => {
+        "accessType": accessType,
+        "_id": id,
+        "key": key,
+        "name": name?.toJson(),
+        "createdAt": createdAt,
+        "updatedAt": updatedAt,
+        "__v": v,
+        "imageUrl": imageUrl,
     };
-  }
+}
+
+class Name {
+    String? hi;
+    String? en;
+    String? id;
+
+    Name({
+        this.hi,
+        this.en,
+        this.id,
+    });
+
+    factory Name.fromJson(Map<String, dynamic> json) => Name(
+        hi: json["hi"],
+        en: json["en"],
+        id: json["_id"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "hi": hi,
+        "en": en,
+        "_id": id,
+    };
 }

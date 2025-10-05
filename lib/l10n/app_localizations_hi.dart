@@ -18,28 +18,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get home => 'होम';
 
   @override
-  String get day => 'दिन';
-
-  @override
-  String get date => 'तारीख';
-
-  @override
-  String get saturday => 'शनिवार';
-
-  @override
-  String get saptami => 'सप्तमी';
+  String get tithi => 'तिथि';
 
   @override
   String get nakshatra => 'नक्षत्र';
 
   @override
-  String get vishakha => 'विशाखा';
+  String get paksha => 'पक्ष';
 
   @override
   String get karana => 'करण';
 
   @override
-  String get bav => 'बव';
+  String get bav => 'वार';
 
   @override
   String get yoga => 'योग';

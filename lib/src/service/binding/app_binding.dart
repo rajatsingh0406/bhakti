@@ -1,4 +1,8 @@
+import 'package:bhakti_bhav/src/application/arti/arti_controller.dart';
+import 'package:bhakti_bhav/src/application/chalisa/chalisa_controller.dart';
 import 'package:bhakti_bhav/src/application/home/home_controller.dart';
+import 'package:bhakti_bhav/src/application/katha/katha_controller.dart';
+import 'package:bhakti_bhav/src/application/mantra/mantra_controller.dart';
 import 'package:bhakti_bhav/src/core/api/api_calling.dart';
 import 'package:bhakti_bhav/src/core/network/network_info.dart';
 import 'package:bhakti_bhav/src/data/repository/auth/authentication_repository_impl.dart';
@@ -29,6 +33,22 @@ class AppBinding extends Bindings {
     // Controllers
     Get.put<HomeController>(
       HomeController(Get.find<HomeRepository>()),
+      permanent: true,
+    );
+    Get.put<ChalisaController>(
+      ChalisaController(Get.find<HomeRepository>()),
+      permanent: true,
+    );
+    Get.put<ArtiController>(
+      ArtiController(Get.find<HomeRepository>()),
+      permanent: true,
+    );
+    Get.put<MantraController>(
+      MantraController(Get.find<HomeRepository>()),
+      permanent: true,
+    );
+    Get.put<KathaController>(
+      KathaController(Get.find<HomeRepository>()),
       permanent: true,
     );
   }

@@ -2,7 +2,7 @@
 
 import 'package:bhakti_bhav/src/application/home/home_controller.dart';
 import 'package:bhakti_bhav/src/core/router/routes.dart';
-import 'package:bhakti_bhav/src/data/model/home/vrat_model.dart';
+import 'package:bhakti_bhav/src/data/model/katha/katha_model.dart';
 import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/common_app_header.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/custom_cache_image.dart';
@@ -36,17 +36,17 @@ class VratScreen extends StatelessWidget {
               children: [
                 CommonAppHeader(title: 'व्रत कथा (Vrat Katha)'),
                 Expanded(
-                  child: StreamBuilder<List<VratModel>>(
-                    stream: homeController.fetchVratData(),
+                  child: FutureBuilder<KathaModel?>(
+                    future: homeController.fetchKathaData(),
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
                         return const Center(child: CircularProgressIndicator());
                       } else if (snapshot.hasError) {
                         return Center(child: Text('Error: ${snapshot.error}'));
-                      } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                      } else if (!snapshot.hasData) {
                         return Center(child: Text('No Vrat data available'));
                       } else {
-                        final vratList = snapshot.data!;
+                        final vratList = snapshot.data?.data ?? [];
                         return Padding(
                           padding: EdgeInsets.symmetric(
                             horizontal: 20.sp,
@@ -69,7 +69,7 @@ class VratScreen extends StatelessWidget {
                                 onTap: () {
                                   Get.toNamed(
                                     Routes.vratDetail,
-                                    arguments: {'page': vrat},
+                                    arguments: {'page': vrat.id},
                                   );
                                 },
                                 child: Container(
@@ -98,11 +98,12 @@ class VratScreen extends StatelessWidget {
                                           horizontal: 50.sp,
                                         ),
                                         child: CustomCacheImage(
-                                          imageUrl: vrat.imageUrl,
+                                          imageUrl: vrat.imagethumb,
                                           height: 60.h,
                                           width: 75.w,
                                           borderRadius: BorderRadius.zero,
-                                          // fit: BoxFit.cover,
+                                          color: AppColor.transparentColor,
+                                          fit: BoxFit.cover,
                                         ),
                                       ),
                                       Gap(10.h),
@@ -112,10 +113,7 @@ class VratScreen extends StatelessWidget {
                                         ),
                                         child: Center(
                                           child: Text(
-                                            vrat.title?[Get
-                                                    .locale
-                                                    ?.languageCode] ??
-                                                '',
+                                            vrat.name?.hi ?? '',
                                             // textAlign: TextAlign.center,
                                             style: TextStyle(
                                               fontSize: 14.sp,
@@ -131,7 +129,7 @@ class VratScreen extends StatelessWidget {
                                         ),
                                         child: Center(
                                           child: Text(
-                                            vrat.title?['en'] ?? '',
+                                            vrat.name?.en ?? '',
                                             // textAlign: TextAlign.center,
                                             style: TextStyle(
                                               fontSize: 12.sp,

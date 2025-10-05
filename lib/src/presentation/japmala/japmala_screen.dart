@@ -3,7 +3,9 @@
 import 'package:bhakti_bhav/src/application/home/home_controller.dart';
 import 'package:bhakti_bhav/src/core/router/routes.dart';
 import 'package:bhakti_bhav/src/data/model/home/jaap_mala_model.dart';
+import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/common_app_header.dart';
+import 'package:bhakti_bhav/src/presentation/core/widget/custom_cache_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
@@ -34,22 +36,25 @@ class JapmalaScreen extends StatelessWidget {
                 CommonAppHeader(title: 'जाप माला (Jaap Maala)'),
                 // Center(child: Text('Japmala Screen')),
                 Gap(50.h),
-                StreamBuilder<List<JapMala>>(
-                  stream: homeController.fetchJapMalaData(),
+                FutureBuilder<JapMalaModel>(
+                  future: homeController.fetchJapMalaData(),
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const Center(child: CircularProgressIndicator());
                     } else if (snapshot.hasError) {
                       return Center(child: Text('Error: ${snapshot.error}'));
-                    } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                    } else if (!snapshot.hasData) {
                       return Center(child: Text('No JapMala data available'));
                     } else {
-                      final japMalaList = snapshot.data!;
+                      final japMalaList = snapshot.data?.data ?? [];
+
                       return Expanded(
                         child: ListView.builder(
                           itemCount: japMalaList.length,
                           itemBuilder: (context, index) {
                             final item = japMalaList[index];
+
+                            debugPrint('this image uri 111---${item.imageUrl}');
                             return InkWell(
                               onTap: () {
                                 Get.toNamed(
@@ -59,7 +64,11 @@ class JapmalaScreen extends StatelessWidget {
                               },
                               child: Stack(
                                 children: [
-                                  Image.asset('assets/images/durga_mata.png'),
+                                  CustomCacheImage(
+                                    imageUrl: item.imageUrl ?? '',
+                                    height: 150.h,
+                                    borderRadius: BorderRadius.circular(10.r),
+                                  ),
                                   Positioned(
                                     right: 0,
                                     left: 0,
@@ -70,10 +79,9 @@ class JapmalaScreen extends StatelessWidget {
                                         horizontal: 5.sp,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: Colors.black.withOpacity(0.85),
-                                        borderRadius: BorderRadius.only(
-                                          bottomLeft: Radius.circular(15.r),
-                                          bottomRight: Radius.circular(15.r),
+                                        color: AppColor.white.withOpacity(0.80),
+                                        borderRadius: BorderRadius.circular(
+                                          10.r,
                                         ),
                                       ),
                                       child: Column(
@@ -81,24 +89,24 @@ class JapmalaScreen extends StatelessWidget {
                                             CrossAxisAlignment.center,
                                         children: [
                                           Text(
-                                            item.description.hi,
+                                            item.title?.hi ?? '',
                                             style: Theme.of(context)
                                                 .textTheme
                                                 .titleMedium
                                                 ?.copyWith(
-                                                  color: Colors.white,
+                                                  color: AppColor.textColor,
                                                   fontSize: 14.sp,
                                                   fontWeight: FontWeight.w600,
                                                 ),
                                           ),
                                           SizedBox(height: 5.h),
                                           Text(
-                                            item.description.en,
+                                            item.title?.en ?? '',
                                             style: Theme.of(context)
                                                 .textTheme
                                                 .bodyMedium
                                                 ?.copyWith(
-                                                  color: Colors.white,
+                                                  color: AppColor.textColor,
                                                   fontSize: 14.sp,
                                                 ),
                                           ),

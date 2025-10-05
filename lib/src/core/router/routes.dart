@@ -1,12 +1,19 @@
+import 'package:bhakti_bhav/src/presentation/arti/arti_detail_screen.dart';
+import 'package:bhakti_bhav/src/presentation/arti/arti_screen.dart';
 import 'package:bhakti_bhav/src/presentation/calendar/calendar_detail_screen.dart';
 import 'package:bhakti_bhav/src/presentation/calendar/calendar_screen.dart';
+import 'package:bhakti_bhav/src/presentation/chalisa/chalisa_detail_screen.dart';
+import 'package:bhakti_bhav/src/presentation/chalisa/chalisa_screen.dart';
 import 'package:bhakti_bhav/src/presentation/home/home_screen.dart';
 import 'package:bhakti_bhav/src/presentation/japmala/japmala_detail_screen.dart';
 import 'package:bhakti_bhav/src/presentation/japmala/japmala_screen.dart';
 import 'package:bhakti_bhav/src/presentation/login/login_screen.dart';
 import 'package:bhakti_bhav/src/presentation/login/otp_screen.dart';
+import 'package:bhakti_bhav/src/presentation/mantra/mantra_details_screen.dart';
+import 'package:bhakti_bhav/src/presentation/mantra/mantra_screen.dart';
 import 'package:bhakti_bhav/src/presentation/profile/profile_screen.dart';
 import 'package:bhakti_bhav/src/presentation/rasifal/rasifal_screen.dart';
+import 'package:bhakti_bhav/src/presentation/setting/setting_screen.dart';
 import 'package:bhakti_bhav/src/presentation/splash/splash_screen.dart';
 import 'package:bhakti_bhav/src/presentation/subscription/subscription_screen.dart';
 import 'package:bhakti_bhav/src/presentation/vrat/vrat_detail_screen.dart';
@@ -35,6 +42,13 @@ mixin Routes {
   static const String wallpaperDetail = '/wallpaperDetail';
   static const String profile = '/profile';
   static const String subscriptionScreen = '/subscriptionScreen';
+  static const String setting = '/setting';
+  static const String mantra = '/mantra';
+  static const String mantraDetail = '/mantraDetail';
+  static const String chalisa = '/chalisa';
+  static const String chalisaDetail = '/chalisaDetail';
+  static const String arti = '/arti';
+  static const String singleArti = '/singleArti';
 
   static List<GetPage<dynamic>> pages = [
     GetPage(name: initial, page: () => const SplashScreen()),
@@ -46,7 +60,7 @@ mixin Routes {
       name: vratDetail,
       page: () {
         final args = Get.arguments as Map<String, dynamic>;
-        return VratDetailScreen(vrat: args['page']);
+        return VratDetailScreen(kathaId: args['page']);
       },
     ),
     GetPage(name: japmala, page: () => const JapmalaScreen()),
@@ -74,10 +88,41 @@ mixin Routes {
       name: wallpaperDetail,
       page: () {
         final args = Get.arguments as Map<String, dynamic>;
-        return WallpaperDetailScreen(wallpaperModel: args['wallpaperModel']);
+        return WallpaperDetailScreen(wallpaperId: args['wallpaperId']);
       },
     ),
     GetPage(name: profile, page: () => const ProfileScreen()),
     GetPage(name: subscriptionScreen, page: () => const SubscriptionScreen()),
+    GetPage(name: setting, page: () => const SettingScreen()),
+
+    GetPage(name: mantra, page: () => const MantraScreen()),
+    GetPage(
+      name: mantraDetail,
+      page: () {
+        final args = Get.arguments as Map<String, dynamic>;
+        return MantraDetailsScreen(mantraId: args['page']);
+      },
+    ),
+    GetPage(name: chalisa, page: () => const ChalisaScreen()),
+    GetPage(
+      name: chalisaDetail,
+      page: () {
+        final args = Get.arguments as Map<String, dynamic>;
+        return ChalisaDetailScreen(chalisaId: args['page']);
+      },
+    ),
+    GetPage(
+      name: Routes.arti,
+      page: () {
+        return ArtiScreen();
+      },
+    ),
+    GetPage(
+      name: Routes.singleArti,
+      page: () {
+        final args = Get.arguments as Map<String, dynamic>;
+        return ArtiDetailScreen(artiId: args['page']);
+      },
+    ),
   ];
 }

@@ -2,7 +2,7 @@
 
 import 'package:bhakti_bhav/src/application/home/home_controller.dart';
 import 'package:bhakti_bhav/src/core/router/routes.dart';
-import 'package:bhakti_bhav/src/data/model/home/panchang_calendar_model.dart';
+import 'package:bhakti_bhav/src/data/model/calendar/panchang_calendar_model.dart';
 import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
 import 'package:bhakti_bhav/src/presentation/core/utils/helper/helper.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/common_app_header.dart';
@@ -31,210 +31,200 @@ class CalendarScreen extends StatelessWidget {
         child: SafeArea(
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 10.sp),
-            child: Column(
-              children: [
-                CommonAppHeader(title: 'हिन्दी कैलेंडर (Hindi Calendar)'),
-                // Center(child: Text('Calendar Screen')),
-                Gap(20.h),
-                Expanded(
-                  child: StreamBuilder<List<PanchangCalendarModel>>(
-                    stream: homeController.fetchPanchangCalendar(),
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  CommonAppHeader(title: 'हिन्दी कैलेंडर (Hindi Calendar)'),
+                  // Center(child: Text('Calendar Screen')),
+                  Gap(20.h),
+                  FutureBuilder<PanchangCalendarModel?>(
+                    future: homeController.fetchPanchangCalendarData(),
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
                         return const Center(child: CircularProgressIndicator());
                       } else if (snapshot.hasError) {
                         return Center(child: Text('Error: ${snapshot.error}'));
-                      } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                      } else if (!snapshot.hasData) {
                         return Center(
-                          child: Text('No Panchang Calendar data available'),
+                          child: Text('No Panchang data available'),
                         );
                       } else {
-                        final panchangList = snapshot.data!;
-                        // pick current month panchang (fallback to index if names don't match)
+                        final dataWrapper = snapshot.data?.data;
+                        final List<CalendarData> months =
+                            dataWrapper?.data ?? [];
+                        debugPrint('calendar months count: ${months.length}');
+
+                        // pick list index for current month (fallback to first)
                         final now = DateTime.now();
-                        const monthNames = [
-                          'January',
-                          'February',
-                          'March',
-                          'April',
-                          'May',
-                          'June',
-                          'July',
-                          'August',
-                          'September',
-                          'October',
-                          'November',
-                          'December',
-                        ];
-                        final currentMonthName = monthNames[now.month - 1];
-                        final PanchangCalendarModel currentPanchang =
-                            panchangList.firstWhere(
-                              (p) =>
-                                  (p.month?['en'] ?? '')
-                                      .toString()
-                                      .toLowerCase() ==
-                                  currentMonthName.toLowerCase(),
-                              orElse: () {
-                                // fallback assuming list is in month order
-                                if (panchangList.length >= now.month) {
-                                  return panchangList[now.month - 1];
-                                }
-                                return panchangList.first;
-                              },
-                            );
-                        final festivals = currentPanchang.festivals ?? [];
-                        return Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 20.sp,
-                            vertical: 30.sp,
-                          ),
-                          child: SingleChildScrollView(
-                            child: Column(
-                              children: [
-                                GridView.builder(
-                                  gridDelegate:
-                                      SliverGridDelegateWithFixedCrossAxisCount(
-                                        crossAxisCount: 2,
-                                        // childAspectRatio: 0.8,
-                                        mainAxisExtent: 40.h,
-                                        crossAxisSpacing: 20.sp,
-                                        mainAxisSpacing: 30.sp,
-                                      ),
-                                  itemCount: panchangList.length,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  shrinkWrap: true,
-                                  itemBuilder: (context, index) {
-                                    final panchang = panchangList[index];
-                                    return InkWell(
-                                      onTap: () {
-                                        Get.toNamed(
-                                          Routes.calendarDetail,
-                                          arguments: {'panchang': panchang},
-                                        );
-                                      },
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          color: AppColor.white,
-                                          borderRadius: BorderRadius.circular(
-                                            30.r,
+                        int currentIndex = months.indexWhere(
+                          (m) => m.monthNumber == now.month,
+                        );
+                        if (currentIndex == -1 && months.isNotEmpty) {
+                          currentIndex = 0;
+                        }
+
+                        final currentMonth = (months.isNotEmpty)
+                            ? months[currentIndex]
+                            : null;
+                        final festivals = currentMonth?.festivals ?? [];
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            GridView.builder(
+                              gridDelegate:
+                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 2,
+                                    mainAxisExtent: 40.h,
+                                    crossAxisSpacing: 20.sp,
+                                    mainAxisSpacing: 30.sp,
+                                  ),
+                              itemCount: months.length,
+                              physics: const NeverScrollableScrollPhysics(),
+                              shrinkWrap: true,
+                              itemBuilder: (context, index) {
+                                final panchang = months[index];
+                                // final isSelected = index == currentIndex;
+                                return InkWell(
+                                  onTap: () {
+                                    // tapping a month sets it as current and navigates to detail
+                                    Get.toNamed(
+                                      Routes.calendarDetail,
+                                      arguments: {'panchang': panchang},
+                                    );
+                                  },
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: AppColor.white,
+                                      borderRadius: BorderRadius.circular(30.r),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: AppColor.black.withOpacity(
+                                            0.12,
                                           ),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: AppColor.black.withOpacity(
-                                                0.25,
+                                          blurRadius: 4.r,
+                                          offset: Offset(0, 2.h),
+                                        ),
+                                      ],
+                                      // border: Border.all(
+                                      //   color: isSelected
+                                      //       ? AppColor.mahroonColor
+                                      //       : Colors.transparent,
+                                      // ),
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        "${panchang.month?.hi ?? ''} (${panchang.month?.en ?? ''})",
+                                        style: TextStyle(
+                                          fontSize: 14.sp,
+                                          color: AppColor.textColor,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+
+                            Gap(20.h),
+                            festivals.isEmpty
+                                ? Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 4.sp,
+                                    ),
+                                    child: Text(
+                                      'इस महीने कोई त्यौहार नहीं मिला।',
+                                      style: TextStyle(
+                                        color: AppColor.textColor,
+                                        fontSize: 14.sp,
+                                      ),
+                                    ),
+                                  )
+                                : ListView.separated(
+                                    shrinkWrap: true,
+                                    physics:
+                                        const NeverScrollableScrollPhysics(),
+                                    itemCount: festivals.length,
+                                    separatorBuilder: (_, __) => Gap(10.h),
+                                    itemBuilder: (context, index) {
+                                      final item = festivals[index];
+                                      return Container(
+                                        padding: EdgeInsets.all(10.sp),
+                                        decoration: BoxDecoration(
+                                          color: AppColor.mahroonColor,
+                                          borderRadius: BorderRadius.circular(
+                                            15.r,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Text(
+                                              item.date != null
+                                                  ? Helper()
+                                                        .formatFestivalDateTime(
+                                                          item.date,
+                                                        )
+                                                  : '-',
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodyMedium
+                                                  ?.copyWith(
+                                                    fontSize: 14.sp,
+                                                    fontWeight: FontWeight.w500,
+                                                    color: AppColor.white,
+                                                  ),
+                                            ),
+                                            Gap(10.w),
+                                            Container(
+                                              width: 2.w,
+                                              height: 40.h,
+                                              color: AppColor.white,
+                                            ),
+                                            Gap(10.w),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    item.name?.hi ?? '',
+                                                    style: Theme.of(context)
+                                                        .textTheme
+                                                        .bodyMedium
+                                                        ?.copyWith(
+                                                          fontSize: 14.sp,
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                          color: AppColor.white,
+                                                        ),
+                                                  ),
+                                                  Text(
+                                                    item.name?.en ?? '',
+                                                    style: Theme.of(context)
+                                                        .textTheme
+                                                        .bodyMedium
+                                                        ?.copyWith(
+                                                          fontSize: 12.sp,
+                                                          color: AppColor.white
+                                                              .withOpacity(0.9),
+                                                        ),
+                                                  ),
+                                                ],
                                               ),
-                                              blurRadius: 4.r,
-                                              offset: Offset(0, 2.h),
                                             ),
                                           ],
                                         ),
-                                        // padding: EdgeInsets.all(10.sp),
-                                        child: Center(
-                                          child: Text(
-                                            "${panchang.month?[Get.locale?.languageCode] ?? ''} (${panchang.month?['en'] ?? ''})",
-                                            // textAlign: TextAlign.center,
-                                            style: TextStyle(
-                                              fontSize: 14.sp,
-                                              // fontWeight: FontWeight.bold,
-                                              color: AppColor.textColor,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                                Gap(20.h),
-                                ListView.separated(
-                                  shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  itemBuilder: (context, index) {
-                                    final item = festivals[index];
-                                    return Container(
-                                      padding: EdgeInsets.all(10.sp),
-                                      decoration: BoxDecoration(
-                                        color: AppColor.mahroonColor,
-                                        borderRadius: BorderRadius.circular(
-                                          15.r,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Text(
-                                            Helper().formatFestivalDateShort(
-                                              item?.date ?? '',
-                                            ),
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodyMedium
-                                                ?.copyWith(
-                                                  fontSize: 14.sp,
-                                                  fontWeight: FontWeight.w500,
-                                                  color: AppColor.white,
-                                                ),
-                                          ),
-                                          Gap(10.w),
-                                          Container(
-                                            width: 2.w,
-                                            height: 40.h,
-                                            color: AppColor.white,
-                                          ),
-                                          Gap(10.w),
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  item?.name?[Get
-                                                          .locale
-                                                          ?.languageCode] ??
-                                                      '',
-                                                  style: Theme.of(context)
-                                                      .textTheme
-                                                      .bodyMedium
-                                                      ?.copyWith(
-                                                        fontSize: 14.sp,
-                                                        fontWeight:
-                                                            FontWeight.w500,
-                                                        color: AppColor.white,
-                                                      ),
-                                                ),
-                                                Text(
-                                                  item?.name?['en'] ?? '',
-                                                  style: Theme.of(context)
-                                                      .textTheme
-                                                      .bodyMedium
-                                                      ?.copyWith(
-                                                        fontSize: 14.sp,
-                                                        fontWeight:
-                                                            FontWeight.w500,
-                                                        color: AppColor.white,
-                                                      ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  },
-                                  separatorBuilder: (context, index) =>
-                                      Gap(10.h),
-                                  itemCount: festivals.length,
-                                ),
-                              ],
-                            ),
-                          ),
+                                      );
+                                    },
+                                  ),
+                          ],
                         );
                       }
                     },
                   ),
-                ),
-
-                // Gap(50.h),
-                // Image.asset('assets/calendar/jan2025.png'),
-              ],
+                ],
+              ),
             ),
           ),
         ),

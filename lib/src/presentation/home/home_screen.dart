@@ -3,6 +3,7 @@
 import 'package:bhakti_bhav/l10n/app_localizations.dart';
 import 'package:bhakti_bhav/src/application/home/home_controller.dart';
 import 'package:bhakti_bhav/src/core/router/routes.dart';
+import 'package:bhakti_bhav/src/data/model/home/day_thought_model.dart';
 import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/common_app_header.dart';
 import 'package:bhakti_bhav/src/presentation/home/widget/danik_patra_widget.dart';
@@ -59,7 +60,7 @@ class HomeScreen extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: AppColor.transparentColor,
-                          borderRadius: BorderRadius.circular(24.r),
+                          borderRadius: BorderRadius.circular(30.r),
                           border: Border.all(
                             color: AppColor.borderColor,
                             // width: 2.sp,
@@ -70,18 +71,31 @@ class HomeScreen extends StatelessWidget {
                           children: [
                             Image.asset(
                               'assets/newAssets/chalisa.png',
-                              height: 36.h,
-                              width: 36.w,
+                              height: 40.h,
+                              width: 40.w,
                             ),
-                            Gap(10.sp),
-                            Text(
-                              AppLocalizations.of(context)!.todayHoroscope,
-                              style: Theme.of(context).textTheme.bodyLarge
-                                  ?.copyWith(
-                                    color: AppColor.textColor,
-                                    fontWeight: FontWeight.normal,
-                                    fontSize: 18.sp,
-                                  ),
+                            Gap(15.sp),
+                            Column(
+                              children: [
+                                Text(
+                                  AppLocalizations.of(context)!.todayHoroscope,
+                                  style: Theme.of(context).textTheme.bodyLarge
+                                      ?.copyWith(
+                                        color: AppColor.textColor,
+                                        fontWeight: FontWeight.normal,
+                                        fontSize: 18.sp,
+                                      ),
+                                ),
+                                Text(
+                                  '(Aaj ka Rashifal)',
+                                  style: Theme.of(context).textTheme.bodyLarge
+                                      ?.copyWith(
+                                        color: AppColor.textColor,
+                                        fontWeight: FontWeight.normal,
+                                        fontSize: 16.sp,
+                                      ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -108,13 +122,10 @@ class HomeScreen extends StatelessWidget {
                                 crossAxisCount: 3,
                                 mainAxisSpacing: 20.h,
                                 crossAxisSpacing: 15.w,
-                                childAspectRatio: 0.95,
+                                // childAspectRatio: 0.95,
                               ),
                           itemBuilder: (context, index) {
                             final category = featureCategories[index];
-                            debugPrint(
-                              'Feature category: ${category.imageUrl}',
-                            );
                             return InkWell(
                               onTap: () async {
                                 // Handle category tap
@@ -130,9 +141,13 @@ class HomeScreen extends StatelessWidget {
                                     Get.toNamed('/vrat');
                                   } else if (title == 'जप माला') {
                                     Get.toNamed('/japmala');
+                                  } else if (title == 'मंत्र') {
+                                    Get.toNamed(Routes.mantra);
+                                  } else if (title == 'चालिसा') {
+                                    Get.toNamed(Routes.chalisa);
                                   } else {
                                     debugPrint('Open category: $title');
-                                    Get.toNamed('/vrat');
+                                    Get.toNamed(Routes.arti);
                                   }
                                 }
 
@@ -187,10 +202,10 @@ class HomeScreen extends StatelessWidget {
                                 );
                               },
                               child: Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 10.sp,
-                                  vertical: 10.sp,
-                                ),
+                                // padding: EdgeInsets.symmetric(
+                                //   horizontal: 10.sp,
+                                //   vertical: 10.sp,
+                                // ),
                                 decoration: BoxDecoration(
                                   color: AppColor.white,
                                   borderRadius: BorderRadius.circular(15.r),
@@ -209,27 +224,38 @@ class HomeScreen extends StatelessWidget {
 
                                 child: Column(
                                   children: [
-                                    Image.asset(
-                                      category.imageUrl,
-                                      height: 40.sp,
-                                      width: 40.sp,
+                                    Gap(10.h),
+                                    Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 10.sp,
+                                      ),
+                                      child: Image.asset(
+                                        category.imageUrl,
+                                        height: 40.sp,
+                                        width: 40.sp,
+                                      ),
                                     ),
                                     Gap(5.sp),
-                                    Text(
-                                      category.title['${Get.locale?.languageCode}'] ??
-                                          '',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium
-                                          ?.copyWith(
-                                            color: AppColor.textColor,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: 14.sp,
-                                          ),
+                                    Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 10.sp,
+                                      ),
+                                      child: Text(
+                                        category.title['${Get.locale?.languageCode}'] ??
+                                            '',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodyMedium
+                                            ?.copyWith(
+                                              color: AppColor.textColor,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: 14.sp,
+                                            ),
+                                      ),
                                     ),
                                     // Gap(5.h),
                                     Text(
-                                      category.title['en'] ?? '',
+                                      "(${category.title['en'] ?? ''})",
                                       style: Theme.of(context)
                                           .textTheme
                                           .bodyMedium
@@ -272,14 +298,30 @@ class HomeScreen extends StatelessWidget {
                           children: [
                             Image.asset('assets/newImages/phone_rotate.png'),
                             Spacer(),
-                            Text(
-                              'वॉलपेपर',
-                              style: Theme.of(context).textTheme.bodyLarge
-                                  ?.copyWith(
-                                    color: AppColor.textColor,
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 24.sp,
+                            Padding(
+                              padding: EdgeInsets.symmetric(vertical: 10.sp),
+                              child: Column(
+                                children: [
+                                  Text(
+                                    'वॉलपेपर',
+                                    style: Theme.of(context).textTheme.bodyLarge
+                                        ?.copyWith(
+                                          color: AppColor.textColor,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 24.sp,
+                                        ),
                                   ),
+                                  Text(
+                                    '(wallpaper)',
+                                    style: Theme.of(context).textTheme.bodyLarge
+                                        ?.copyWith(
+                                          color: AppColor.textColor,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 18.sp,
+                                        ),
+                                  ),
+                                ],
+                              ),
                             ),
                             Spacer(),
                             Padding(
@@ -303,8 +345,8 @@ class HomeScreen extends StatelessWidget {
                       children: [
                         Expanded(
                           // flex: 3,
-                          child: StreamBuilder(
-                            stream: homeController.fetchThoughts(),
+                          child: FutureBuilder<DayThoughtModel?>(
+                            future: homeController.fetchDayThoughtData(),
                             builder: (context, asyncSnapshot) {
                               if (asyncSnapshot.connectionState ==
                                   ConnectionState.waiting) {
@@ -317,7 +359,7 @@ class HomeScreen extends StatelessWidget {
                                   child: Text('Error: ${asyncSnapshot.error}'),
                                 );
                               }
-                              final thoughts = asyncSnapshot.data ?? [];
+                              final thoughts = asyncSnapshot.data?.data;
                               return Container(
                                 // height: 100.h,
                                 width: double.infinity,
@@ -389,9 +431,10 @@ class HomeScreen extends StatelessWidget {
                                           ),
                                           child: Center(
                                             child: Text(
-                                              thoughts.isNotEmpty
-                                                  ? thoughts.first.thought ?? ''
-                                                  : 'अपने धर्म का पालन करना ही सबसे बड़ा धर्म है।',
+                                              thoughts?.thought?.hi ?? '',
+                                              // thoughts.isNotEmpty
+                                              //     ? thoughts.first.thought ?? ''
+                                              //     : 'अपने धर्म का पालन करना ही सबसे बड़ा धर्म है।',
                                               textAlign: TextAlign.center,
                                               style: Theme.of(context)
                                                   .textTheme
@@ -407,9 +450,12 @@ class HomeScreen extends StatelessWidget {
                                         ),
                                         Gap(10.h),
                                         Text(
-                                          thoughts.isNotEmpty
-                                              ? ' - ${thoughts.first.author ?? ''}'
-                                              : ' - रवीन्द्रनाथ टैगोर',
+                                          // thoughts.isNotEmpty
+                                          //     ? ' - ${thoughts.first.author ?? ''}'
+                                          //     : ' - रवीन्द्रनाथ टैगोर',
+                                          thoughts?.author?.hi != null
+                                              ? ' - ${thoughts?.author?.hi ?? ''}'
+                                              : '',
                                           style: Theme.of(context)
                                               .textTheme
                                               .bodySmall

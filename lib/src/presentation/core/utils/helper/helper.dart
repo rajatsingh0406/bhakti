@@ -14,6 +14,20 @@ class Helper {
     }
   }
 
+  String formatFestivalDateTime(DateTime? date) {
+     if (date == null) return '';
+    try {
+      final day = date.day.toString().padLeft(2, '0');
+      final month = _monthShortName(
+        date.month,
+      ); // Your custom short month name function
+      final year = date.year;
+      return '$day $month $year';
+    } catch (e) {
+      return date.toString();
+    }
+  }
+
   String _monthShortName(int month) {
     const months = [
       'Jan',

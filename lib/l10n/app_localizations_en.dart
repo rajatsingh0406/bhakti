@@ -18,22 +18,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home => 'Home';
 
   @override
-  String get day => 'Day';
-
-  @override
-  String get date => 'Date';
-
-  @override
-  String get saturday => 'Saturday';
-
-  @override
-  String get saptami => 'Saptami';
+  String get tithi => 'Tithi';
 
   @override
   String get nakshatra => 'Nakshatra';
 
   @override
-  String get vishakha => 'Vishakha';
+  String get paksha => 'Paksha';
 
   @override
   String get karana => 'Karana';

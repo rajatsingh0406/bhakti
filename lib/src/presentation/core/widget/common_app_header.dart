@@ -109,9 +109,9 @@ class CommonAppHeader extends StatelessWidget {
                     child: Text(
                       title ?? '',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColor.black,
+                        color: AppColor.textColor,
                         fontSize: 16.sp,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),

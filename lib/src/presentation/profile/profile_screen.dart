@@ -2,8 +2,10 @@
 
 import 'package:bhakti_bhav/src/core/router/routes.dart';
 import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
+import 'package:bhakti_bhav/src/presentation/core/widget/custom_app_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -37,14 +39,16 @@ class ProfileScreen extends StatelessWidget {
             child: Column(
               // mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  'Profile Screen',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 24,
-                    color: AppColor.mahroonColor,
-                  ),
-                ),
+                Gap(10.h),
+                CustomAppHeader(title: 'My Profile'),
+                // Text(
+                //   'Profile Screen',
+                //   style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                //     fontWeight: FontWeight.bold,
+                //     fontSize: 24,
+                //     color: AppColor.mahroonColor,
+                //   ),
+                // ),
                 SizedBox(height: 40),
                 ListView.separated(
                   shrinkWrap: true,
