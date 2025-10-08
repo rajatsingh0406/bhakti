@@ -103,6 +103,26 @@ class ProfileScreen extends StatelessWidget {
                     Get.toNamed(Routes.login);
                   },
                 ),
+                  ListTile(
+                  tileColor: AppColor.white.withOpacity(0.8),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  title: Text(
+                    'Subscription',
+                    style: TextStyle(
+                      color: AppColor.mahroonColor,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  trailing: Icon(
+                    Icons.arrow_forward_ios,
+                    color: AppColor.mahroonColor,
+                  ),
+                  onTap: () {
+                    Get.toNamed(Routes.subscriptionScreen);
+                  },
+                ),
               ],
             ),
           ),

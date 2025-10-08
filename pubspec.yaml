@@ -59,6 +59,8 @@ dependencies:
   pinput: ^5.0.2
   just_audio: ^0.10.5
   wallpaper_manager_flutter: ^1.0.1
+  path_provider: ^2.1.5
+  fluttertoast: ^9.0.0
 
 dev_dependencies:
   flutter_test:

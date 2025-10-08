@@ -5,12 +5,14 @@ import 'package:bhakti_bhav/src/application/home/home_controller.dart';
 import 'package:bhakti_bhav/src/core/router/routes.dart';
 import 'package:bhakti_bhav/src/data/model/home/day_thought_model.dart';
 import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
+import 'package:bhakti_bhav/src/presentation/core/utils/string_constant.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/common_app_header.dart';
 import 'package:bhakti_bhav/src/presentation/home/widget/danik_patra_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -137,13 +139,13 @@ class HomeScreen extends StatelessWidget {
                                       '';
                                   if (title == 'हिन्दी कैलेंडर') {
                                     Get.toNamed(Routes.calendar);
-                                  } else if (title == 'व्रत कथा') {
-                                    Get.toNamed('/vrat');
+                                  } else if (title == 'कथा') {
+                                    Get.toNamed(Routes.kathaCategory);
                                   } else if (title == 'जप माला') {
                                     Get.toNamed('/japmala');
                                   } else if (title == 'मंत्र') {
                                     Get.toNamed(Routes.mantra);
-                                  } else if (title == 'चालिसा') {
+                                  } else if (title == 'चालीसा') {
                                     Get.toNamed(Routes.chalisa);
                                   } else {
                                     debugPrint('Open category: $title');
@@ -382,35 +384,6 @@ class HomeScreen extends StatelessWidget {
 
                                     Column(
                                       children: [
-                                        // Row(
-                                        //   mainAxisAlignment:
-                                        //       MainAxisAlignment.end,
-                                        //   children: [
-                                        //     // Image.asset(
-                                        //     //   'assets/newImages/bell-removebg-preview 1.png',
-                                        //     //   // height: 40.sp,
-                                        //     //   width: 50.sp,
-                                        //     // ),
-                                        //     Text(
-                                        //       'आज का सुविचार',
-                                        //       style: Theme.of(context)
-                                        //           .textTheme
-                                        //           .bodyMedium
-                                        //           ?.copyWith(
-                                        //             color:
-                                        //                 AppColor.mahroonColor,
-                                        //             fontWeight: FontWeight.w400,
-                                        //             fontSize: 16.sp,
-                                        //           ),
-                                        //     ),
-                                        //     // Gap(0.w),
-                                        //     // Image.asset(
-                                        //     //   'assets/images/sun.png',
-                                        //     //   height: 40.sp,
-                                        //     //   width: 40.sp,
-                                        //     // ),
-                                        //   ],
-                                        // ),
                                         Gap(30.h),
                                         // Image.asset('assets/images/flower_line.png'),
                                         Text(
@@ -482,12 +455,12 @@ class HomeScreen extends StatelessWidget {
                                               height: 24.sp,
                                               width: 24.sp,
                                             ),
-                                            Gap(20.w),
-                                            Image.asset(
-                                              'assets/images/pdf.png',
-                                              height: 24.sp,
-                                              width: 24.sp,
-                                            ),
+                                            // Gap(20.w),
+                                            // Image.asset(
+                                            //   'assets/images/pdf.png',
+                                            //   height: 24.sp,
+                                            //   width: 24.sp,
+                                            // ),
                                           ],
                                         ),
                                         Gap(10.h),
@@ -574,6 +547,111 @@ class HomeScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+                  Gap(40.h),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      InkWell(
+                        onTap: () {
+                          // Handle Facebook tap
+                          launchUrl(
+                            Uri.parse(StringConstant.facebookUrl),
+                            mode: LaunchMode.externalApplication,
+                          );
+                        },
+                        child: Image.asset(
+                          'assets/newAssets/fb.png',
+                          height: 36.h,
+                          width: 36.h,
+                        ),
+                      ),
+                      Gap(10.w),
+                      InkWell(
+                        onTap: () {
+                          // Handle Instagram tap
+                          launchUrl(
+                            Uri.parse(StringConstant.instagramUrl),
+                            mode: LaunchMode.externalApplication,
+                          );
+                        },
+                        child: Image.asset(
+                          'assets/newAssets/insta.png',
+                          height: 36.h,
+                          width: 36.h,
+                        ),
+                      ),
+                      // Gap(10.w),
+                      // Image.asset(
+                      //   'assets/newAssets/watsaap.png',
+                      //   height: 36.h,
+                      //   width: 36.h,
+                      // ),
+                    ],
+                  ),
+
+                  Gap(20.h),
+
+                  // Row(
+                  //   mainAxisAlignment: MainAxisAlignment.center,
+                  //   children: [
+                  //     InkWell(
+                  //       onTap: () {
+                  //         // Handle terms and conditions tap
+                  //         launchUrl(
+                  //           Uri.parse(StringConstant.termsAndConditionsUrl),
+                  //           mode: LaunchMode.externalApplication,
+                  //         );
+                  //       },
+                  //       child: Text(
+                  //         'Terms & Conditions',
+                  //         style: Theme.of(context).textTheme.bodyMedium
+                  //             ?.copyWith(
+                  //               color: AppColor.textColor,
+                  //               fontWeight: FontWeight.w500,
+                  //               fontSize: 16.sp,
+                  //             ),
+                  //       ),
+                  //     ),
+                  //     Gap(10.w),
+                  //     InkWell(
+                  //       onTap: () {
+                  //         // Handle privacy policy tap
+                  //         launchUrl(
+                  //           Uri.parse(StringConstant.privacyPolicyUrl),
+                  //           mode: LaunchMode.externalApplication,
+                  //         );
+                  //       },
+                  //       child: Text(
+                  //         'Privacy Policy',
+                  //         style: Theme.of(context).textTheme.bodyMedium
+                  //             ?.copyWith(
+                  //               color: AppColor.textColor,
+                  //               fontWeight: FontWeight.w500,
+                  //               fontSize: 16.sp,
+                  //             ),
+                  //       ),
+                  //     ),
+                  //     Gap(10.w),
+                  //     InkWell(
+                  //       onTap: () {
+                  //         // Handle about us tap
+                  //         launchUrl(
+                  //           Uri.parse(StringConstant.aboutUsUrl),
+                  //           mode: LaunchMode.externalApplication,
+                  //         );
+                  //       },
+                  //       child: Text(
+                  //         'About Us',
+                  //         style: Theme.of(context).textTheme.bodyMedium
+                  //             ?.copyWith(
+                  //               color: AppColor.textColor,
+                  //               fontWeight: FontWeight.w500,
+                  //               fontSize: 16.sp,
+                  //             ),
+                  //       ),
+                  //     ),
+                  //   ],
+                  // ),
                   Gap(30.h),
                 ],
               ),

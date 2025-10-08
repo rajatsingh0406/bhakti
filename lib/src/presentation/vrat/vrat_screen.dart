@@ -56,8 +56,7 @@ class VratScreen extends StatelessWidget {
                             gridDelegate:
                                 SliverGridDelegateWithFixedCrossAxisCount(
                                   crossAxisCount: 2,
-                                  // childAspectRatio: 0.8,
-                                  mainAxisExtent: 140.h,
+                                  mainAxisExtent: 190.h,
                                   crossAxisSpacing: 20.sp,
                                   mainAxisSpacing: 20.sp,
                                 ),
@@ -93,19 +92,87 @@ class VratScreen extends StatelessWidget {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Gap(15.h),
-                                      Padding(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 50.sp,
-                                        ),
-                                        child: CustomCacheImage(
-                                          imageUrl: vrat.imagethumb,
-                                          height: 60.h,
-                                          width: 75.w,
-                                          borderRadius: BorderRadius.zero,
-                                          color: AppColor.transparentColor,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      ),
+                                      vrat.imageUrl != null &&
+                                              vrat.imageUrl!.isNotEmpty
+                                          ? Padding(
+                                              padding: EdgeInsets.symmetric(
+                                                horizontal: 10.sp,
+                                              ),
+                                              child: AspectRatio(
+                                                aspectRatio: 1.sp,
+                                                child: CustomCacheImage(
+                                                  borderRadius:
+                                                      BorderRadius.zero,
+                                                  imageUrl:
+                                                      vrat.imagethumb ?? '',
+                                                  fit: BoxFit.cover,
+                                                ),
+                                              ),
+                                            )
+                                          : const Center(
+                                              child: Text('No image available'),
+                                            ),
+                                      // Padding(
+                                      //   padding: EdgeInsets.symmetric(
+                                      //     horizontal: 50.sp,
+                                      //   ),
+                                      //   child: CustomCacheImage(
+                                      //     imageUrl: vrat.imagethumb,
+                                      //     height: 60.h,
+                                      //     width: 75.w,
+                                      //     borderRadius: BorderRadius.zero,
+                                      //     color: AppColor.transparentColor,
+                                      //     fit: BoxFit.cover,
+                                      //   ),
+                                      // ),
+                                      // vrat.imageUrl != null &&
+                                      //         vrat.imageUrl!.isNotEmpty
+                                      //     ? FutureBuilder<Size>(
+                                      //         future: ImageResize()
+                                      //             .getImageSize(vrat.imageUrl!),
+                                      //         builder: (context, snapshot) {
+                                      //           if (snapshot.connectionState ==
+                                      //               ConnectionState.waiting) {
+                                      //             return const Center(
+                                      //               child:
+                                      //                   CircularProgressIndicator(
+                                      //                     color: AppColor
+                                      //                         .mahroonColor,
+                                      //                   ),
+                                      //             );
+                                      //           }
+                                      //           if (snapshot.connectionState ==
+                                      //                   ConnectionState.done &&
+                                      //               snapshot.hasData) {
+                                      //             final size = snapshot.data!;
+                                      //             final aspectRatio =
+                                      //                 size.width / size.height;
+                                      //             // final aspectRatio = 740 / 740;
+                                      //             return Padding(
+                                      //               padding:
+                                      //                   EdgeInsets.symmetric(
+                                      //                     horizontal: 10.sp,
+                                      //                   ),
+                                      //               child: AspectRatio(
+                                      //                 aspectRatio: aspectRatio,
+                                      //                 child: CustomCacheImage(
+                                      //                   imageUrl:
+                                      //                       vrat.imagethumb ??
+                                      //                       '',
+                                      //                 ),
+                                      //               ),
+                                      //             );
+                                      //           } else {
+                                      //             return const Center(
+                                      //               child:
+                                      //                   CircularProgressIndicator(),
+                                      //             );
+                                      //           }
+                                      //         },
+                                      //       )
+                                      //     : const Center(
+                                      //         child: Text('No image available'),
+                                      //       ),
                                       Gap(10.h),
                                       Padding(
                                         padding: EdgeInsets.symmetric(
@@ -139,6 +206,7 @@ class VratScreen extends StatelessWidget {
                                           ),
                                         ),
                                       ),
+                                      Gap(10.h),
                                     ],
                                   ),
                                 ),

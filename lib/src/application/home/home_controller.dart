@@ -5,10 +5,12 @@ import 'package:bhakti_bhav/src/data/model/home/day_thought_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/feature_category_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/jaap_mala_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/rasifal_model.dart';
+import 'package:bhakti_bhav/src/data/model/home/single_rasifal_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/single_wallpaper_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/thought_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/vrat_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/wallpaper_model.dart';
+import 'package:bhakti_bhav/src/data/model/katha/katha_category_model.dart';
 import 'package:bhakti_bhav/src/data/model/katha/katha_model.dart';
 import 'package:bhakti_bhav/src/data/model/katha/single_katha_model.dart';
 import 'package:bhakti_bhav/src/data/model/mantra/mantra_model.dart';
@@ -79,12 +81,20 @@ class HomeController extends GetxController {
     return _homeRepository.fetchRashifalData();
   }
 
+  Future<SingleRasifalModel?> fetchSingleRasifalData(String rasifalId) {
+    return _homeRepository.fetchSingleRasifalData(rasifalId);
+  }
+
   Future<JapMalaModel> fetchJapMalaData() {
     return _homeRepository.fetchJapMalaData();
   }
 
   Future<WallpaperModel?> fetchWallpaperData() {
     return _homeRepository.fetchWallpaperData();
+  }
+
+  Future<WallpaperModel?> fetchWallpaperDataByName(String name) {
+    return _homeRepository.fetchWallpaperDataByName(name);
   }
 
   // Future  <List<WallpaperModel>> fetchWallpaperDataByName(String name) {
@@ -96,6 +106,10 @@ class HomeController extends GetxController {
 
   Future<DailyPanchangModel?> fetchDailyPanchangData() {
     return _homeRepository.fetchDailyPanchangData();
+  }
+
+  Future<KathaCategoryModel?> fetchKathaCategoryData() {
+    return _homeRepository.fetchKathaCategoryData();
   }
 
   Future<KathaModel?> fetchKathaData() {

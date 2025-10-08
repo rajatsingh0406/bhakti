@@ -57,6 +57,8 @@ class MantraDetailsScreen extends StatelessWidget {
                             titleHindi: mantra?.name?.hi,
                             titleEnglish: mantra?.name?.en,
                             title: 'मंत्र (Mantra)',
+                            calledFrom: 'mantra',
+                            isHindi: mantraController.isHindi.value,
                             onToggleLanguage: mantraController.toggleLanguage,
                             onResetFont: mantraController.resetFont,
                             onIncreaseFont: mantraController.increaseFont,

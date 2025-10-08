@@ -47,7 +47,7 @@ class MantraScreen extends StatelessWidget {
                         return Center(child: Text('No Mantra data available'));
                       } else {
                         final mantraList = snapshot.data?.data ?? [];
-                        
+
                         return Padding(
                           padding: EdgeInsets.symmetric(
                             horizontal: 20.sp,
@@ -58,7 +58,7 @@ class MantraScreen extends StatelessWidget {
                                 SliverGridDelegateWithFixedCrossAxisCount(
                                   crossAxisCount: 2,
                                   // childAspectRatio: 0.8,
-                                  mainAxisExtent: 140.h,
+                                  mainAxisExtent: 190.h,
                                   crossAxisSpacing: 20.sp,
                                   mainAxisSpacing: 20.sp,
                                 ),
@@ -94,17 +94,28 @@ class MantraScreen extends StatelessWidget {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Gap(15.h),
+                                      // AspectRatio(
+                                      //   aspectRatio: 1.0,
+                                      //   child: CustomCacheImage(
+                                      //     imageUrl: mantra.imagethumb,
+                                      //     // height: 60.h,
+                                      //     // width: 75.w,
+                                      //     borderRadius: BorderRadius.zero,
+                                      //     color: AppColor.transparentColor,
+                                      //     // fit: BoxFit.cover,
+                                      //   ),
+                                      // ),
                                       Padding(
                                         padding: EdgeInsets.symmetric(
-                                          horizontal: 50.sp,
+                                          horizontal: 10.sp,
                                         ),
-                                        child: CustomCacheImage(
-                                          imageUrl: mantra.imagethumb,
-                                          height: 60.h,
-                                          width: 75.w,
-                                          borderRadius: BorderRadius.zero,
-                                          color: AppColor.transparentColor,
-                                          // fit: BoxFit.cover,
+                                        child: AspectRatio(
+                                          aspectRatio: 1.sp,
+                                          child: CustomCacheImage(
+                                            borderRadius: BorderRadius.zero,
+                                            imageUrl: mantra.imagethumb ?? '',
+                                            fit: BoxFit.cover,
+                                          ),
                                         ),
                                       ),
                                       Gap(10.h),

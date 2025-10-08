@@ -232,7 +232,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                       Divider(color: AppColor.mahroonColor),
                       Gap(20.h),
                       Text(
-                        'आपको क्या मिलेगा?',
+                        'आपको क्या प्राप्त होगा?',
                         style: Theme.of(context).textTheme.headlineSmall
                             ?.copyWith(
                               color: AppColor.textColor,
@@ -252,10 +252,14 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                       Gap(20.h),
 
                       _benefitBoxes([
-                        'Know yourself, Meditation, Healthy Habits, Kids Wellness',
-                        'Wellbeing, Astro Live, Lifestyle Practices, Breath, Daily Yoga, My Dairy, Podcast',
-                        'Priority Pass in Live Sessions, Community Event, Gratitude Gifts',
-                        'Talk to me, Become a Podcaster, Wellness Curated Online Sessions',
+                        'आपके व्रत अनुष्ठान के लिए संपूर्ण व्रत कथा\nComplete Vrat Katha for your rituals',
+                        'पूजन के लिए पवित्र जाप माला एवं शक्तिशाली मंत्र\nSacred Jaap Maala & Powerful Mantras',
+                        'दैनिक भक्ति हेतु आरती एवं चालीसा\nAarti & Chalisa for daily devotion',
+                        'आध्यात्मिक प्रेरणा देने वाले भक्ति भाव से भरपूर वॉलपेपर\nSpiritual Wallpaper for divine inspiration',
+                        'शांति एवं सकारात्मकता के लिए दैनिक मंत्र\nDaily Mantra for peace and positivity',
+                        'शुभ मुहूर्त सहित दैनिक पंचांग\nDaily Panchang with auspicious timings',
+                        'तिथि एवं नक्षत्रों सहित हिंदी पंचांग कैलेंडर\nHindi Calendar with Tithis & Nakshatras',
+                        'प्रमुख हिंदू त्योहारों की संपूर्ण सूची\nList of Major Hindu Festivals',
                       ]),
                       Gap(18.h),
                     ],
@@ -272,6 +276,10 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   Widget _benefitBoxes(List<String> items) {
     return Column(
       children: items.map((text) {
+        final parts = text.split('\n');
+        final hindiText = parts.isNotEmpty ? parts[0] : '';
+        final englishText = parts.length > 1 ? parts[1] : '';
+
         return Padding(
           padding: EdgeInsets.only(bottom: 12.h),
           child: Container(
@@ -289,15 +297,43 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                 ),
               ],
             ),
-            child: Text(
-              text,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColor.mahroonColor,
-                fontSize: 14.sp,
-                height: 1.3,
-                fontWeight: FontWeight.w500,
-              ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.check,
+                  color: AppColor.mahroonColor,
+                  size: 20.sp,
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        hindiText,
+                        style: TextStyle(
+                          color: AppColor.mahroonColor,
+                          fontSize: 14.sp,
+                          height: 1.3,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      if (englishText.isNotEmpty) ...[
+                        SizedBox(height: 2.h),
+                        Text(
+                          englishText,
+                          style: TextStyle(
+                            // color: AppColor.mahroonColor.withOpacity(0.8),
+                            fontSize: 14.sp,
+                            height: 1.2,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         );

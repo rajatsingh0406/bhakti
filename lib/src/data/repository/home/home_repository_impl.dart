@@ -13,10 +13,12 @@ import 'package:bhakti_bhav/src/data/model/home/jaap_mala_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/panchang_calendar_model.dart'
     as panchang;
 import 'package:bhakti_bhav/src/data/model/home/rasifal_model.dart';
+import 'package:bhakti_bhav/src/data/model/home/single_rasifal_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/single_wallpaper_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/thought_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/vrat_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/wallpaper_model.dart';
+import 'package:bhakti_bhav/src/data/model/katha/katha_category_model.dart';
 import 'package:bhakti_bhav/src/data/model/katha/katha_model.dart';
 import 'package:bhakti_bhav/src/data/model/katha/single_katha_model.dart';
 import 'package:bhakti_bhav/src/data/model/mantra/mantra_model.dart';
@@ -69,10 +71,6 @@ class HomeRepositoryImpl implements HomeRepository {
         url: AppConstant.apiPanchang,
       );
       if (response.statusCode == 200) {
-        // final List<dynamic> data = response.response?.data ?? [];
-        // return data
-        //     .map((item) => PanchangCalendarModel.fromJson(item))
-        //     .toList();
         debugPrint("Panchang Calendar Data: ${response.response?.data}");
         return PanchangCalendarModel.fromJson(response.response?.data ?? {});
       } else {
@@ -106,7 +104,7 @@ class HomeRepositoryImpl implements HomeRepository {
         });
   }
 
-   @override
+  @override
   Future<DayThoughtModel?> fetchDayThoughtData() async {
     try {
       final response = await _api.callApi(
@@ -195,7 +193,9 @@ class HomeRepositoryImpl implements HomeRepository {
   }
 
   @override
-  Future<SingleWallpaperModel?> fetchSingleWallpaperData(String wallpaperId) async {
+  Future<SingleWallpaperModel?> fetchSingleWallpaperData(
+    String wallpaperId,
+  ) async {
     try {
       final response = await _api.callApi(
         apiTypes: ApiTypes.get,
@@ -218,6 +218,29 @@ class HomeRepositoryImpl implements HomeRepository {
     }
   }
 
+  @override
+  Future<WallpaperModel?> fetchWallpaperDataByName(String name) async {
+    try {
+      final response = await _api.callApi(
+        apiTypes: ApiTypes.get,
+        url: '${AppConstant.wallpaper}/?godName=$name',
+      );
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> json = response.response?.data ?? {};
+        Logger.log('Wallpaper Data: $json');
+
+        return WallpaperModel.fromJson(json);
+      } else {
+        debugPrint("Failed to fetch wallpaper data: ${response.statusCode}");
+        return null;
+      }
+    } catch (e, stack) {
+      debugPrint("Error fetching wallpaper data: $e");
+      debugPrint("$stack");
+      return null;
+    }
+  }
 
   // @override
   // Stream<List<WallpaperModel>> fetchWallpaperDataByName(String name) {
@@ -255,6 +278,30 @@ class HomeRepositoryImpl implements HomeRepository {
       }
     } catch (e) {
       debugPrint("Error fetching Daily Panchang Data: $e");
+      return null;
+    }
+  }
+
+  @override
+  Future<KathaCategoryModel?> fetchKathaCategoryData() async {
+    try {
+      final response = await _api.callApi(
+        apiTypes: ApiTypes.get,
+        url: AppConstant.kathaCategory,
+      );
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> json = response.response?.data ?? {};
+        Logger.log('Katha Data: $json');
+
+        return KathaCategoryModel.fromJson(json);
+      } else {
+        debugPrint("Failed to fetch katha data: ${response.statusCode}");
+        return null;
+      }
+    } catch (e, stack) {
+      debugPrint("Error fetching katha data: $e");
+      debugPrint("$stack");
       return null;
     }
   }
@@ -418,6 +465,66 @@ class HomeRepositoryImpl implements HomeRepository {
       }
     } catch (e) {
       debugPrint("Error fetching rashifal data: $e");
+      return null;
+    }
+  }
+
+  // @override
+  // Future<SingleRasifalModel?> fetchSingleRasifalData(String rasifalId) async {
+  //   try {
+  //     final response = await _api.callApi(
+  //       apiTypes: ApiTypes.get,
+  //       url: '${AppConstant.singleRasifal}/$rasifalId',
+  //     );
+
+  //     if (response.statusCode == 200) {
+  //       final Map<String, dynamic> json = response.response?.data ?? {};
+  //       Logger.log('Rasifal Data: $json');
+
+  //       return SingleRasifalModel.fromJson(json);
+  //     } else {
+  //       debugPrint("Failed to fetch rasifal data: ${response.statusCode}");
+  //       return null;
+  //     }
+  //   } catch (e, stack) {
+  //     debugPrint("Error fetching rasifal data: $e");
+  //     debugPrint("$stack");
+  //     return null;
+  //   }
+  // }
+
+  @override
+  Future<SingleRasifalModel?> fetchSingleRasifalData(String rasifalId) async {
+    try {
+      final response = await _api.callApi(
+        apiTypes: ApiTypes.get,
+        url: '${AppConstant.singleRasifal}/$rasifalId',
+      );
+
+      if (response.statusCode == 200) {
+        // -     final Map<String, dynamic> json = response.response?.data ?? {};
+        final dynamic responseData = response.response?.data;
+        Logger.log('Rasifal Data: $responseData');
+
+        // Handle array response - take first item
+        Map<String, dynamic> json;
+        if (responseData is List && responseData.isNotEmpty) {
+          json = responseData.first as Map<String, dynamic>;
+        } else if (responseData is Map<String, dynamic>) {
+          json = responseData;
+        } else {
+          debugPrint("Unexpected response format: ${responseData.runtimeType}");
+          return null;
+        }
+
+        return SingleRasifalModel.fromJson(json);
+      } else {
+        debugPrint("Failed to fetch rasifal data: ${response.statusCode}");
+        return null;
+      }
+    } catch (e, stack) {
+      debugPrint("Error fetching rasifal data: $e");
+      debugPrint("$stack");
       return null;
     }
   }

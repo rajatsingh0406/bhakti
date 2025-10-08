@@ -3,11 +3,13 @@ import 'package:bhakti_bhav/src/application/katha/katha_controller.dart';
 import 'package:bhakti_bhav/src/core/router/routes.dart';
 import 'package:bhakti_bhav/src/data/model/katha/single_katha_model.dart';
 import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
+import 'package:bhakti_bhav/src/presentation/core/widget/common_two_button_widget.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/custom_appbar.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/custom_cache_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -64,7 +66,8 @@ class VratDetailScreen extends StatelessWidget {
                           CustomAppbar(
                             titleHindi: vrat?.name?.hi,
                             titleEnglish: vrat?.name?.en,
-                            title: 'व्रत कथा (Vrat Katha)',
+                            title: 'कथा (Katha)',
+                            isHindi: isHindi,
                             onToggleLanguage: () {
                               kathaController.toggleLanguage();
                             },
@@ -102,116 +105,51 @@ class VratDetailScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    "प्रारम्भ:   ${formatDateTime(vrat?.time?.start ?? '')}",
+                                    isHindi
+                                        ? "प्रारम्भ:   ${formatDateTime(vrat?.time?.start ?? '')}"
+                                        : "Start:   ${formatDateTime(vrat?.time?.start ?? '')}",
                                     // style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                                    style: TextStyle(
-                                      fontSize: 14.sp,
-                                      fontWeight: FontWeight.w500,
-                                    ),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelSmall
+                                        ?.copyWith(
+                                          fontSize: 14.sp,
+                                          fontWeight: FontWeight.w500,
+                                        ),
                                   ),
                                   Gap(5.h),
                                   Text(
-                                    "समाप्त:   ${formatDateTime(vrat?.time?.end ?? '')}",
-                                    style: TextStyle(
-                                      fontSize: 14.sp,
-                                      fontWeight: FontWeight.w500,
-                                    ),
+                                    isHindi
+                                        ? "समाप्त:   ${formatDateTime(vrat?.time?.end ?? '')}"
+                                        : "End:   ${formatDateTime(vrat?.time?.end ?? '')}",
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelSmall
+                                        ?.copyWith(
+                                          fontSize: 14.sp,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                    // TextStyle(
+                                    //   fontSize: 14.sp,
+                                    //   fontWeight: FontWeight.w500,
+                                    // ),
                                   ),
                                 ],
                               ),
                             ),
                           ),
-
-                          Gap(25.h),
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 30.sp),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: InkWell(
-                                    onTap: () {
-                                      debugPrint('this is the share icon tap');
-                                    },
-                                    child: Container(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 24.sp,
-                                        vertical: 10.sp,
-                                      ),
-                                      // width: 130.w,
-                                      decoration: BoxDecoration(
-                                        color: AppColor.mahroonColor,
-                                        borderRadius: BorderRadius.circular(
-                                          30.r,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Icon(
-                                            Icons.share,
-                                            color: AppColor.white,
-                                          ),
-                                          // Gap(5.sp),
-                                          Text(
-                                            'साझा करें',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodyMedium
-                                                ?.copyWith(
-                                                  color: AppColor.white,
-                                                  fontSize: 16.sp,
-                                                ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                Gap(20.h),
-                                Expanded(
-                                  child: InkWell(
-                                    onTap: () {
-                                      debugPrint(
-                                        'this is the katha icon tap --- ${vrat?.audioUrl} --- ${vrat?.mantra?.hi}',
-                                      );
-                                    },
-                                    child: Container(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 24.sp,
-                                        vertical: 10.sp,
-                                      ),
-                                      // width: 140.w,
-                                      decoration: BoxDecoration(
-                                        color: AppColor.mahroonColor,
-                                        borderRadius: BorderRadius.circular(
-                                          30.r,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Icon(
-                                            Icons.music_note,
-                                            color: AppColor.white,
-                                          ),
-                                          // Gap(5.sp),
-                                          Text(
-                                            'कथा सुनें',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodyMedium
-                                                ?.copyWith(
-                                                  color: AppColor.white,
-                                                  fontSize: 16.sp,
-                                                ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                          CommonTwoButtonWidget(
+                            firstText: isHindi ? 'शेयर करें' : 'Share Karen',
+                            secondText: isHindi ? 'कथा सुनें' : 'Katha Sunen',
+                            onFirstTap: () {
+                              debugPrint('this is the share icon tap');
+                            },
+                            onSecondTap: () {
+                              debugPrint(
+                                'this is the katha icon tap --- ${vrat?.audioUrl} --- ${vrat?.mantra?.hi}',
+                              );
+                            },
                           ),
-                          Gap(25.h),
                           Center(
                             child: Text(
                               '" ${vrat?.mantra?.hi ?? ''} "',
@@ -224,7 +162,7 @@ class VratDetailScreen extends StatelessWidget {
                           ),
                           Gap(30.h),
                           Text(
-                            'पूजा विधि',
+                            isHindi ? 'पूजा विधि' : 'Puja Vidhi',
                             style: Theme.of(context).textTheme.bodyLarge
                                 ?.copyWith(
                                   color: AppColor.textColor,
@@ -246,7 +184,7 @@ class VratDetailScreen extends StatelessWidget {
                           ),
                           Gap(30.h),
                           Text(
-                            'पूजा सामग्री',
+                            isHindi ? 'पूजा सामग्री' : 'Puja Samagri',
                             style: Theme.of(context).textTheme.bodyLarge
                                 ?.copyWith(
                                   color: AppColor.textColor,
@@ -255,132 +193,54 @@ class VratDetailScreen extends StatelessWidget {
                                 ),
                           ),
                           Gap(10.h),
-                          // isHindi
-                          //     ? ListView.builder(
-                          //         shrinkWrap: true,
-                          //         itemCount: vrat?.pujaSamagri?.hi?.length ?? 0,
-                          //         itemBuilder: (context, index) {
-                          //           final pujaSamagri =
-                          //               vrat?.pujaSamagri!.hi![index];
+                          isHindi
+                              ? ListView.builder(
+                                  shrinkWrap: true,
+                                  itemCount: vrat?.pujaSamagri?.hi?.length ?? 0,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemBuilder: (context, index) {
+                                    final pujaSamagri =
+                                        vrat?.pujaSamagri!.hi![index];
 
-                          //           return Text(
-                          //             '- $pujaSamagri',
-                          //             style: Theme.of(context)
-                          //                 .textTheme
-                          //                 .bodyMedium
-                          //                 ?.copyWith(
-                          //                   fontSize: fontSize,
-                          //                   fontWeight: FontWeight.w400,
-                          //                 ),
-                          //           );
-                          //         },
-                          //       )
-                          //     : ListView.builder(
-                          //         shrinkWrap: true,
-                          //         itemCount: vrat?.pujaSamagri?.en?.length ?? 0,
-                          //         itemBuilder: (context, index) {
-                          //           final pujaSamagri =
-                          //               vrat?.pujaSamagri!.en![index];
-
-                          //           return Text(
-                          //             '- $pujaSamagri',
-                          //             style: Theme.of(context)
-                          //                 .textTheme
-                          //                 .bodyMedium
-                          //                 ?.copyWith(
-                          //                   fontSize: fontSize,
-                          //                   fontWeight: FontWeight.w400,
-                          //                 ),
-                          //           );
-                          //         },
-                          //       ),
-
-                          // Gap(30.h),
-
-                          // a samagri as a nicely formatted bullet list.
-                          Builder(
-                            builder: (context) {
-                              final List<String> source = isHindi
-                                  ? (vrat?.pujaSamagri?.hi ?? [])
-                                  : (vrat?.pujaSamagri?.en ?? []);
-
-                              // If API returns a single comma-separated string, split it.
-                              final List<String> items =
-                                  <String>[
-                                        for (final s in source)
-                                          ...((s.contains(','))
-                                              ? s.split(',')
-                                              : [s]),
-                                      ]
-                                      .map((e) => e.trim())
-                                      .where((e) => e.isNotEmpty)
-                                      .toList();
-
-                              if (items.isEmpty) {
-                                return Text(
-                                  isHindi
-                                      ? 'कोई सामग्री उपलब्ध नहीं'
-                                      : 'No items available',
-                                  style: Theme.of(context).textTheme.bodyMedium
-                                      ?.copyWith(
-                                        fontSize: fontSize,
-                                        fontWeight: FontWeight.w400,
-                                      ),
-                                );
-                              }
-
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: items.map((item) {
-                                  return Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      vertical: 6.h,
-                                    ),
-                                    child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        // bullet
-                                        Padding(
-                                          padding: EdgeInsets.only(top: 6.h),
-                                          child: Container(
-                                            width: 6.w,
-                                            height: 6.w,
-                                            decoration: BoxDecoration(
-                                              color: AppColor.mahroonColor,
-                                              shape: BoxShape.circle,
-                                            ),
+                                    return Text(
+                                      '- $pujaSamagri',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(
+                                            fontSize: fontSize,
+                                            fontWeight: FontWeight.w400,
                                           ),
-                                        ),
-                                        Gap(10.w),
-                                        // item text
-                                        Expanded(
-                                          child: Text(
-                                            item,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodyMedium
-                                                ?.copyWith(
-                                                  fontSize: fontSize,
-                                                  fontWeight: FontWeight.w400,
-                                                ),
+                                    );
+                                  },
+                                )
+                              : ListView.builder(
+                                  shrinkWrap: true,
+                                  itemCount: vrat?.pujaSamagri?.en?.length ?? 0,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemBuilder: (context, index) {
+                                    final pujaSamagri =
+                                        vrat?.pujaSamagri!.en![index];
+
+                                    return Text(
+                                      '- $pujaSamagri',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(
+                                            fontSize: fontSize,
+                                            fontWeight: FontWeight.w400,
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                }).toList(),
-                              );
-                            },
-                          ),
+                                    );
+                                  },
+                                ),
                           Gap(30.h),
                           Text(
-                            'पूजा महत्व',
+                            isHindi ? 'कथा' : 'Katha',
                             style: Theme.of(context).textTheme.bodyLarge
                                 ?.copyWith(
                                   color: AppColor.textColor,
                                   fontSize: 18.sp,
-                                  // fontWeight: FontWeight.bold,
                                 ),
                           ),
                           // Gap(10.h),
@@ -401,6 +261,13 @@ class VratDetailScreen extends StatelessWidget {
                               onTap: () {
                                 debugPrint('this is the arti icon tap');
                                 debugPrint('arti id: ${vrat?.artiId}');
+                                if (vrat?.artiId == null) {
+                                  Fluttertoast.showToast(
+                                    msg: 'No Arti available',
+                                  );
+                                  return;
+                                  // .showToast(msg: 'No Arti available');
+                                }
                                 Get.toNamed(
                                   Routes.singleArti,
                                   arguments: {'page': vrat?.artiId},
@@ -418,12 +285,15 @@ class VratDetailScreen extends StatelessWidget {
                                 ),
                                 child: Row(
                                   children: [
-                                    Icon(
-                                      Icons.music_note,
+                                    Image.asset(
+                                      'assets/newAssets/music_icon.png',
+                                      width: 20.w,
+                                      height: 20.h,
                                       color: AppColor.white,
                                     ),
+                                    Gap(5.sp),
                                     Text(
-                                      'आरती',
+                                      isHindi ? 'आरती' : 'Arti',
                                       style: Theme.of(context)
                                           .textTheme
                                           .bodyMedium

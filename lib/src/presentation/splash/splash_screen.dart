@@ -50,19 +50,17 @@ class _SplashScreenState extends State<SplashScreen> {
         child: SafeArea(
           child: Center(
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
               // mainAxisSize: MainAxisSize.min,
               children: [
                 // Gap(70.h),
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(top: 180.h),
-                    child: Image.asset(
-                      'assets/images/bhakti_logo.png',
-                      width: 150.w,
-                      height: 150.h,
-                    ),
+                Padding(
+                  padding: EdgeInsets.only(top: 180.h),
+                  child: Image.asset(
+                    'assets/images/bhakti_logo.png',
+                    width: 150.w,
+                    height: 150.h,
                   ),
                 ),
                 Gap(50.h),
@@ -73,7 +71,7 @@ class _SplashScreenState extends State<SplashScreen> {
                   ),
                   child: Image.asset('assets/images/splash2.png'),
                 ),
-                Gap(50)
+                // Gap(50)
               ],
             ),
           ),

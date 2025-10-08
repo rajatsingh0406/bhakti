@@ -34,7 +34,7 @@ class ChalisaScreen extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 10.sp),
             child: Column(
               children: [
-                CommonAppHeader(title: 'चालिसा (Chalisa)'),
+                CommonAppHeader(title: 'चालीसा (Chalisa)'),
                 Expanded(
                   child: FutureBuilder<ChalisaModel?>(
                     future: homeController.fetchChalisaData(),
@@ -57,7 +57,7 @@ class ChalisaScreen extends StatelessWidget {
                                 SliverGridDelegateWithFixedCrossAxisCount(
                                   crossAxisCount: 2,
                                   // childAspectRatio: 0.8,
-                                  mainAxisExtent: 140.h,
+                                  mainAxisExtent: 190.h,
                                   crossAxisSpacing: 20.sp,
                                   mainAxisSpacing: 20.sp,
                                 ),
@@ -69,7 +69,7 @@ class ChalisaScreen extends StatelessWidget {
                                 onTap: () {
                                   Get.toNamed(
                                     Routes.chalisaDetail,
-                                    arguments: {'page': chalisa.id??''},
+                                    arguments: {'page': chalisa.id ?? ''},
                                   );
                                 },
                                 child: Container(
@@ -95,17 +95,31 @@ class ChalisaScreen extends StatelessWidget {
                                       Gap(15.h),
                                       Padding(
                                         padding: EdgeInsets.symmetric(
-                                          horizontal: 50.sp,
+                                          horizontal: 10.sp,
                                         ),
-                                        child: CustomCacheImage(
-                                          imageUrl: chalisa.imagethumb,
-                                          height: 60.h,
-                                          width: 75.w,
-                                          borderRadius: BorderRadius.zero,
-                                          color: AppColor.transparentColor,
-                                          // fit: BoxFit.cover,
+                                        child: AspectRatio(
+                                          aspectRatio: 1.sp,
+                                          child: CustomCacheImage(
+                                            borderRadius: BorderRadius.zero,
+                                            imageUrl: chalisa.imagethumb ?? '',
+                                            fit: BoxFit
+                                                .cover, // use contain to avoid crop
+                                          ),
                                         ),
                                       ),
+                                      // Padding(
+                                      //   padding: EdgeInsets.symmetric(
+                                      //     horizontal: 50.sp,
+                                      //   ),
+                                      //   child: CustomCacheImage(
+                                      //     imageUrl: chalisa.imagethumb,
+                                      //     height: 60.h,
+                                      //     width: 75.w,
+                                      //     borderRadius: BorderRadius.zero,
+                                      //     color: AppColor.transparentColor,
+                                      //     // fit: BoxFit.cover,
+                                      //   ),
+                                      // ),
                                       Gap(10.h),
                                       Padding(
                                         padding: EdgeInsets.symmetric(

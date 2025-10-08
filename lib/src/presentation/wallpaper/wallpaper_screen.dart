@@ -88,18 +88,19 @@ class _WallpaperScreenState extends State<WallpaperScreen> {
                 SizedBox(height: 10.h),
                 Expanded(
                   child: FutureBuilder(
-                    future: homeController.fetchWallpaperData(),
-                    //  selectedCategory == 'All'
-                    //     ? homeController.fetchWallpaperData()
-                    //     : selectedCategory == 'Shiva'
-                    //     ? homeController.fetchWallpaperDataByName('shiva')
-                    //     : selectedCategory == 'Lakshmi'
-                    //     ? homeController.fetchWallpaperDataByName('lakshmi')
-                    //     : selectedCategory == 'Hanuman'
-                    //     ? homeController.fetchWallpaperDataByName('hanuman')
-                    //     : selectedCategory == 'Ganesh'
-                    //     ? homeController.fetchWallpaperDataByName('ganesh')
-                    //     : homeController.fetchWallpaperData(),
+                    future:
+                        // homeController.fetchWallpaperData(),
+                        selectedCategory == 'All'
+                        ? homeController.fetchWallpaperData()
+                        : selectedCategory == 'Shiva'
+                        ? homeController.fetchWallpaperDataByName('shiva')
+                        : selectedCategory == 'Lakshmi'
+                        ? homeController.fetchWallpaperDataByName('lakshmi')
+                        : selectedCategory == 'Hanuman'
+                        ? homeController.fetchWallpaperDataByName('hanuman')
+                        : selectedCategory == 'Ganesh'
+                        ? homeController.fetchWallpaperDataByName('ganesh')
+                        : homeController.fetchWallpaperData(),
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
                         return Center(child: CircularProgressIndicator());
@@ -123,9 +124,7 @@ class _WallpaperScreenState extends State<WallpaperScreen> {
                               InkWell(
                                 onTap: () {
                                   // Handle image tap
-                                  debugPrint(
-                                    'Tapped on wallpaper ${item.id}',
-                                  );
+                                  debugPrint('Tapped on wallpaper ${item.id}');
                                   Get.toNamed(
                                     Routes.wallpaperDetail,
                                     arguments: {'wallpaperId': item.id},

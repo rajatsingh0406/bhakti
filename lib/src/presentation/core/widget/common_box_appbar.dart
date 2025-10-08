@@ -8,11 +8,13 @@ class CustomBoxAppHeader extends StatelessWidget {
   const CustomBoxAppHeader({
     super.key,
     this.calledFrom,
-    this.title,
+    this.titleHindi,
+    this.titleEnglish,
     this.subtitle,
   });
   final String? calledFrom;
-  final String? title;
+  final String? titleHindi;
+  final String? titleEnglish;
   final String? subtitle;
 
   @override
@@ -39,12 +41,34 @@ class CustomBoxAppHeader extends StatelessWidget {
                       ),
                     )
                   : const SizedBox(),
-              Text(
-                title ?? '',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: AppColor.mahroonColor,
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w500,
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 5.sp),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        titleHindi ?? '',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          color: AppColor.mahroonColor,
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      Text(
+                        "(${titleEnglish ?? ''})",
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          color: AppColor.mahroonColor,
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               // const Spacer(),

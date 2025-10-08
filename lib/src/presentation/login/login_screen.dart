@@ -93,7 +93,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   controller: phoneController,
                                   keyboardType: TextInputType.phone,
                                   decoration: InputDecoration(
-                                    hintText: 'Enter Phone Number',
+                                    hintText: '+91 Enter Phone Number',
                                     hintStyle: TextStyle(
                                       color: AppColor.textColor.withOpacity(0.6),
                                       fontSize: 14.sp,

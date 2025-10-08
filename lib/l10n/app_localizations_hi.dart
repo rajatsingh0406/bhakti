@@ -106,4 +106,19 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get exit => 'बाहर निकलें';
+
+  @override
+  String get share => 'शेयर करें';
+
+  @override
+  String get artiSuna => 'आरती सुनें';
+
+  @override
+  String get kathaSuna => 'कथा सुनें';
+
+  @override
+  String get chalisaSuna => 'चालीसा सुनें';
+
+  @override
+  String get pujaSamagri => 'पूजा सामग्री';
 }

@@ -106,4 +106,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exit => 'Exit';
+
+  @override
+  String get share => 'Share Karen';
+
+  @override
+  String get artiSuna => 'Aarti Sune';
+
+  @override
+  String get kathaSuna => 'Katha Sune';
+
+  @override
+  String get chalisaSuna => 'Chalisa Sune';
+
+  @override
+  String get pujaSamagri => 'Puja Samagri';
 }

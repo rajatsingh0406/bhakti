@@ -2,6 +2,7 @@ import 'package:bhakti_bhav/src/application/chalisa/chalisa_controller.dart';
 import 'package:bhakti_bhav/src/application/home/home_controller.dart';
 import 'package:bhakti_bhav/src/data/model/chalisa/single_chalisa_model.dart';
 import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
+import 'package:bhakti_bhav/src/presentation/core/widget/common_two_button_widget.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/custom_appbar.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/custom_cache_image.dart';
 import 'package:flutter/material.dart';
@@ -44,116 +45,143 @@ class ChalisaDetailScreen extends StatelessWidget {
                     return Center(child: Text('No Vrat data available'));
                   } else {
                     final chalisa = snapshot.data?.data;
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        CustomAppbar(
-                          titleHindi: chalisa?.name?.hi,
-                          titleEnglish: chalisa?.name?.en,
-                          title: 'चालिसा (Chalisa)',
-                          onToggleLanguage: chalisaController.toggleLanguage,
-                          onResetFont: chalisaController.resetFont,
-                          onIncreaseFont: chalisaController.increaseFont,
-                        ),
-                        Gap(35.h),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 50.sp),
-                          child: CustomCacheImage(
-                            imageUrl: chalisa?.imageUrl ?? '',
-                            height: 250.h,
-                            borderRadius: BorderRadius.circular(12.r),
+                    return Obx(() {
+                      final isHindi = chalisaController.isHindi.value;
+                      final fontSize = chalisaController.fontSize.value;
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Obx(
+                          //   () => CustomAppbar(
+                          //     titleHindi: chalisa?.name?.hi,
+                          //     titleEnglish: chalisa?.name?.en,
+                          //     title: 'चालीसा (Chalisa)',
+                          //     isHindi: chalisaController.isHindi.value,
+                          //     onToggleLanguage:
+                          //         chalisaController.toggleLanguage,
+                          //     onResetFont: chalisaController.resetFont,
+                          //     onIncreaseFont: chalisaController.increaseFont,
+                          //   ),
+                          // ),
+                          CustomAppbar(
+                            titleHindi: chalisa?.name?.hi,
+                            titleEnglish: chalisa?.name?.en,
+                            title: 'चालीसा (Chalisa)',
+                            isHindi: chalisaController.isHindi.value,
+                            onToggleLanguage: chalisaController.toggleLanguage,
+                            onResetFont: chalisaController.resetFont,
+                            onIncreaseFont: chalisaController.increaseFont,
                           ),
-                        ),
-                        Gap(25.h),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 30.sp),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: InkWell(
-                                  onTap: () {
-                                    debugPrint('this is the share icon tap');
-                                  },
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 24.sp,
-                                      vertical: 10.sp,
-                                    ),
-                                    // width: 130.w,
-                                    decoration: BoxDecoration(
-                                      color: AppColor.mahroonColor,
-                                      borderRadius: BorderRadius.circular(30.r),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          Icons.share,
-                                          color: AppColor.white,
-                                        ),
-                                        // Gap(5.sp),
-                                        Text(
-                                          'शेयर करें',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodyMedium
-                                              ?.copyWith(
-                                                color: AppColor.white,
-                                                fontSize: 16.sp,
-                                              ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Gap(20.h),
-                              Expanded(
-                                child: InkWell(
-                                  onTap: () {
-                                    debugPrint('this is the audio icon tap');
-                                  },
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 24.sp,
-                                      vertical: 10.sp,
-                                    ),
-                                    // width: 140.w,
-                                    decoration: BoxDecoration(
-                                      color: AppColor.mahroonColor,
-                                      borderRadius: BorderRadius.circular(30.r),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          Icons.music_note,
-                                          color: AppColor.white,
-                                        ),
-                                        // Gap(5.sp),
-                                        Text(
-                                          'कथा सुनें',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodyMedium
-                                              ?.copyWith(
-                                                color: AppColor.white,
-                                                fontSize: 16.sp,
-                                              ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
+                          Gap(35.h),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 50.sp),
+                            child: CustomCacheImage(
+                              imageUrl: chalisa?.imageUrl ?? '',
+                              height: 250.h,
+                              borderRadius: BorderRadius.circular(12.r),
+                            ),
                           ),
-                        ),
-                        Gap(10.h),
-
-                        Obx(() {
-                          final isHindi = chalisaController.isHindi.value;
-                          final fontSize = chalisaController.fontSize.value;
-
-                          return Center(
+                          CommonTwoButtonWidget(
+                            firstText: isHindi ? 'शेयर करें' : 'Share Karen',
+                            secondText: isHindi ? 'चालीसा सुनें' : 'Chalisa Sunen',
+                            onFirstTap: () {
+                              debugPrint('this is the share icon tap');
+                            },
+                            onSecondTap: () {
+                              debugPrint(
+                                'this is the katha icon tap --- ${chalisa?.audioUrl} --- ${chalisa?.name?.hi}',
+                              );
+                            },
+                          ),
+                          // Gap(25.h),
+                          // Padding(
+                          //   padding: EdgeInsets.symmetric(horizontal: 30.sp),
+                          //   child: Row(
+                          //     children: [
+                          //       Expanded(
+                          //         child: InkWell(
+                          //           onTap: () {
+                          //             debugPrint('this is the share icon tap');
+                          //           },
+                          //           child: Container(
+                          //             padding: EdgeInsets.symmetric(
+                          //               horizontal: 20.sp,
+                          //               vertical: 10.sp,
+                          //             ),
+                          //             // width: 130.w,
+                          //             decoration: BoxDecoration(
+                          //               color: AppColor.mahroonColor,
+                          //               borderRadius: BorderRadius.circular(
+                          //                 30.r,
+                          //               ),
+                          //             ),
+                          //             child: Row(
+                          //               children: [
+                          //                 Icon(
+                          //                   Icons.share,
+                          //                   color: AppColor.white,
+                          //                 ),
+                          //                 Gap(10.sp),
+                          //                 Text(
+                          //                   'शेयर करें',
+                          //                   style: Theme.of(context)
+                          //                       .textTheme
+                          //                       .bodyMedium
+                          //                       ?.copyWith(
+                          //                         color: AppColor.white,
+                          //                         fontSize: 16.sp,
+                          //                       ),
+                          //                 ),
+                          //               ],
+                          //             ),
+                          //           ),
+                          //         ),
+                          //       ),
+                          //       Gap(10.h),
+                          //       Expanded(
+                          //         child: InkWell(
+                          //           onTap: () {
+                          //             debugPrint('this is the audio icon tap');
+                          //           },
+                          //           child: Container(
+                          //             padding: EdgeInsets.symmetric(
+                          //               horizontal: 20.sp,
+                          //               vertical: 10.sp,
+                          //             ),
+                          //             // width: 140.w,
+                          //             decoration: BoxDecoration(
+                          //               color: AppColor.mahroonColor,
+                          //               borderRadius: BorderRadius.circular(
+                          //                 30.r,
+                          //               ),
+                          //             ),
+                          //             child: Row(
+                          //               children: [
+                          //                 Icon(
+                          //                   Icons.music_note,
+                          //                   color: AppColor.white,
+                          //                 ),
+                          //                 // Gap(5.sp),
+                          //                 Text(
+                          //                   'चालीसा सुनें',
+                          //                   style: Theme.of(context)
+                          //                       .textTheme
+                          //                       .bodyMedium
+                          //                       ?.copyWith(
+                          //                         color: AppColor.white,
+                          //                         fontSize: 16.sp,
+                          //                       ),
+                          //                 ),
+                          //               ],
+                          //             ),
+                          //           ),
+                          //         ),
+                          //       ),
+                          //     ],
+                          //   ),
+                          // ),
+                          // Gap(10.h),
+                          Center(
                             // center the rendered HTML block
                             child: Html(
                               data: isHindi
@@ -170,10 +198,34 @@ class ChalisaDetailScreen extends StatelessWidget {
                               // constrain width so center works on wide layouts
                               shrinkWrap: true,
                             ),
-                          );
-                        }),
-                      ],
-                    );
+                          ),
+
+                          // Obx(() {
+                          //   final isHindi = chalisaController.isHindi.value;
+                          //   final fontSize = chalisaController.fontSize.value;
+
+                          //   return Center(
+                          //     // center the rendered HTML block
+                          //     child: Html(
+                          //       data: isHindi
+                          //           ? (chalisa?.text?.hi ?? '')
+                          //           : (chalisa?.text?.en ?? ''),
+                          //       style: {
+                          //         "body": Style(
+                          //           fontSize: FontSize(fontSize),
+                          //           textAlign: TextAlign.center,
+                          //         ),
+                          //         // ensure paragraphs are centered too
+                          //         "p": Style(textAlign: TextAlign.center),
+                          //       },
+                          //       // constrain width so center works on wide layouts
+                          //       shrinkWrap: true,
+                          //     ),
+                          //   );
+                          // }),
+                        ],
+                      );
+                    });
                   }
                 },
               ),

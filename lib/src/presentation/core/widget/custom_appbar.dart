@@ -10,6 +10,7 @@ class CustomAppbar extends StatelessWidget {
     this.titleHindi,
     this.titleEnglish,
     this.title,
+    required this.isHindi,
     required this.onToggleLanguage,
     required this.onResetFont,
     required this.onIncreaseFont,
@@ -18,6 +19,7 @@ class CustomAppbar extends StatelessWidget {
   final String? titleHindi;
   final String? titleEnglish;
   final String? title;
+  final bool isHindi;
   final VoidCallback onToggleLanguage;
   final VoidCallback onResetFont;
   final VoidCallback onIncreaseFont;
@@ -27,7 +29,7 @@ class CustomAppbar extends StatelessWidget {
     return Column(
       children: [
         Container(
-          // height: 50.h,
+          height: 50.h,
           padding: EdgeInsets.symmetric(horizontal: 12.sp),
           decoration: BoxDecoration(
             color: AppColor.boxColor.withOpacity(0.9),
@@ -44,6 +46,16 @@ class CustomAppbar extends StatelessWidget {
                   color: AppColor.mahroonColor,
                 ),
               ),
+              // Expanded(
+              //   child: Text(
+              //     '${titleHindi ?? ''} (${titleEnglish ?? ''})',
+              //     style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              //       color: AppColor.mahroonColor,
+              //       fontSize: 16.sp,
+              //       fontWeight: FontWeight.w500,
+              //     ),
+              //   ),
+              // ),
               Padding(
                 padding: EdgeInsets.symmetric(vertical: 5.sp),
                 child: Column(
@@ -51,6 +63,8 @@ class CustomAppbar extends StatelessWidget {
                   children: [
                     Text(
                       titleHindi ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: AppColor.mahroonColor,
                         fontSize: 16.sp,
@@ -60,6 +74,8 @@ class CustomAppbar extends StatelessWidget {
 
                     Text(
                       "(${titleEnglish ?? ''})",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: AppColor.mahroonColor,
                         fontSize: 14.sp,
@@ -70,7 +86,12 @@ class CustomAppbar extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              InkWell(onTap: onToggleLanguage, child: _buildBox("हिं")),
+              calledFrom == 'mantra'
+                  ? const SizedBox()
+                  : InkWell(
+                      onTap: onToggleLanguage,
+                      child: _buildBox(isHindi ? "En" : "हिं"),
+                    ),
               Gap(10.sp),
               InkWell(onTap: onResetFont, child: _buildBox("A")),
               Gap(10.sp),

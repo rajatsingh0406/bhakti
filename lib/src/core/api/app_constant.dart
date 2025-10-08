@@ -19,11 +19,13 @@ class AppConstant {
   static const String apiJapMala = '/frontend/all-jaapmala';
   static const String apiMantra = '/frontend/all-mantras';
   static const String singleMantra = '/frontend/mantra/';
+  static const String kathaCategory = '/frontend/CategoryKatha';
   static const String apiKatha = '/frontend/all-kathas';
   static const String singleKatha = '/frontend/katha/';
   static const String apiChalisa = '/frontend/all-chalisas';
   static const String singleChalisa = '/frontend/chalisa/';
   static const String apiRashifal = '/frontend/all-rashis';
+  static const String singleRasifal = '/frontend/today';
   static const String arti = '/frontend/all-artis';
   static const String singleArti = '/frontend/arti/';
 

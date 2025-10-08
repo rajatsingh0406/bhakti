@@ -292,6 +292,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exit'**
   String get exit;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Karen'**
+  String get share;
+
+  /// No description provided for @artiSuna.
+  ///
+  /// In en, this message translates to:
+  /// **'Aarti Sune'**
+  String get artiSuna;
+
+  /// No description provided for @kathaSuna.
+  ///
+  /// In en, this message translates to:
+  /// **'Katha Sune'**
+  String get kathaSuna;
+
+  /// No description provided for @chalisaSuna.
+  ///
+  /// In en, this message translates to:
+  /// **'Chalisa Sune'**
+  String get chalisaSuna;
+
+  /// No description provided for @pujaSamagri.
+  ///
+  /// In en, this message translates to:
+  /// **'Puja Samagri'**
+  String get pujaSamagri;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

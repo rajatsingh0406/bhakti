@@ -16,6 +16,8 @@ import 'package:bhakti_bhav/src/presentation/rasifal/rasifal_screen.dart';
 import 'package:bhakti_bhav/src/presentation/setting/setting_screen.dart';
 import 'package:bhakti_bhav/src/presentation/splash/splash_screen.dart';
 import 'package:bhakti_bhav/src/presentation/subscription/subscription_screen.dart';
+import 'package:bhakti_bhav/src/presentation/vrat/katha_category_detail_screen.dart';
+import 'package:bhakti_bhav/src/presentation/vrat/katha_category_screen.dart';
 import 'package:bhakti_bhav/src/presentation/vrat/vrat_detail_screen.dart';
 import 'package:bhakti_bhav/src/presentation/vrat/vrat_screen.dart';
 import 'package:bhakti_bhav/src/presentation/wallpaper/wallpaper_detail_screen.dart';
@@ -31,6 +33,8 @@ mixin Routes {
   static const String login = '/login';
   static const String otp = '/otp';
   static const String home = '/home';
+  static const String kathaCategory = '/kathaCategory';
+  static const String kathaCategoryDetail = '/kathaCategoryDetail';
   static const String vrat = '/vrat';
   static const String vratDetail = '/vratDetail';
   static const String japmala = '/japmala';
@@ -55,6 +59,14 @@ mixin Routes {
     GetPage(name: login, page: () => const LoginScreen()),
     GetPage(name: otp, page: () => const OtpScreen()),
     GetPage(name: home, page: () => const HomeScreen()),
+    GetPage(name: kathaCategory, page: () => const KathaCategoryScreen()),
+    GetPage(
+      name: kathaCategoryDetail,
+      page: () {
+        final args = Get.arguments as Map<String, dynamic>;
+        return KathaCategoryDetailScreen(kathaModel: args['page']);
+      },
+    ),
     GetPage(name: vrat, page: () => const VratScreen()),
     GetPage(
       name: vratDetail,

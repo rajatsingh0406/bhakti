@@ -5,6 +5,7 @@ import 'package:bhakti_bhav/src/core/router/routes.dart';
 import 'package:bhakti_bhav/src/data/model/home/jaap_mala_model.dart';
 import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/common_app_header.dart';
+import 'package:bhakti_bhav/src/presentation/core/widget/common_image_text_box.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/custom_cache_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -49,13 +50,24 @@ class JapmalaScreen extends StatelessWidget {
                       final japMalaList = snapshot.data?.data ?? [];
 
                       return Expanded(
-                        child: ListView.builder(
+                        child: ListView.separated(
                           itemCount: japMalaList.length,
                           itemBuilder: (context, index) {
                             final item = japMalaList[index];
 
                             debugPrint('this image uri 111---${item.imageUrl}');
-                            return InkWell(
+                            return CommonImageTextBox(
+                              imageUrl: item.imageUrl ?? '',
+                              hindiTitle: item.title?.hi ?? '',
+                              englishTitle: item.title?.en ?? '',
+                              onTap: () {
+                                Get.toNamed(
+                                  Routes.japmalaDetail,
+                                  arguments: {'page': item},
+                                );
+                              },
+                            );
+                            InkWell(
                               onTap: () {
                                 Get.toNamed(
                                   Routes.japmalaDetail,
@@ -118,6 +130,8 @@ class JapmalaScreen extends StatelessWidget {
                               ),
                             );
                           },
+                          separatorBuilder: (context, index) =>
+                            Gap(10.h)
                         ),
                       );
                     }

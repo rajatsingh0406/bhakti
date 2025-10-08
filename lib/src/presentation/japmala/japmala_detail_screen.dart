@@ -51,8 +51,8 @@ class _JapmalaDetailScreenState extends State<JapmalaDetailScreen> {
               children: [
                 // JapMalaAppHeader(title: widget.japMala.title?.hi ?? ''),
                 CustomBoxAppHeader(
-                  title:
-                      '${widget.japMala.title?.hi ?? ''} (${widget.japMala.title?.en ?? ''})',
+                  titleHindi: widget.japMala.title?.hi ?? '',
+                  titleEnglish: widget.japMala.title?.en ?? '',
                   subtitle: 'जाप माला (Jaap Maala)',
                 ),
                 Gap(40.h),
@@ -73,7 +73,7 @@ class _JapmalaDetailScreenState extends State<JapmalaDetailScreen> {
                                 ?.copyWith(
                                   color: AppColor.mahroonColor,
                                   fontWeight: FontWeight.w600,
-                                  fontSize: 30.sp,
+                                  fontSize: 18.sp,
                                 ),
                           ),
                           // Gap(12.h),
@@ -89,6 +89,7 @@ class _JapmalaDetailScreenState extends State<JapmalaDetailScreen> {
                                 padding: EdgeInsets.symmetric(horizontal: 16.w),
                                 child: Text(
                                   name?.name?.hi ?? '',
+                                  maxLines: 1,
                                   style: Theme.of(context).textTheme.titleMedium
                                       ?.copyWith(
                                         color: AppColor.mahroonColor,
@@ -129,7 +130,7 @@ class _JapmalaDetailScreenState extends State<JapmalaDetailScreen> {
                                 ),
                             textAlign: TextAlign.center,
                           ),
-                          Gap(150.h)
+                          Gap(150.h),
                         ],
                       );
                     },
