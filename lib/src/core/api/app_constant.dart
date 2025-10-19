@@ -1,6 +1,14 @@
 class AppConstant {
   static const String baseUrl = 'https://api.bhaktibhav.app';
 
+  // authentication
+
+  static const String login = '$baseUrl/frontend/generate-otp';
+  static const String generateOtp = '/frontend/generate-otp';
+  static const String verifyOtp = '/frontend/verify-otp';
+  static const String userDetails = '/frontend/profile';
+  static const String updateProfile = '/frontend/profileUpdate';
+
   // firebase collection
   static const String serviceOrder = 'serviceOrder';
   static const String vendors = 'vendor';
@@ -31,6 +39,9 @@ class AppConstant {
 
   static const String daythoughts = '/frontend/daythoughts';
   static const String wallpaper = '/frontend/wallpapers';
+  static const String wallpaperCategory = '/frontend/wallpaper-Categories';
   static const String wallpaperByName = '/frontend/wallpapers-by-name/';
   static const String singleWallpaper = '/frontend/wallpaper/';
+  static const String puja = '/frontend/puja-kare/';
+
 }

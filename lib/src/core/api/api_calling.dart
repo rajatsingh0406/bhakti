@@ -1,5 +1,3 @@
-
-
 import 'package:bhakti_bhav/src/core/api/api_log_unterceptor.dart';
 import 'package:bhakti_bhav/src/core/api/app_constant.dart';
 import 'package:bhakti_bhav/src/core/network/network_info.dart';
@@ -96,14 +94,14 @@ class ApiCalling {
   final NetworkInfo _networkInfo = NetworkInfo();
 
   ApiCalling()
-      : _dio = Dio(
-          BaseOptions(
-            baseUrl: AppConstant.baseUrl,
-            connectTimeout: const Duration(seconds: 100),
-            receiveTimeout: const Duration(seconds: 100),
-            responseType: ResponseType.json,
-          ),
-        ) {
+    : _dio = Dio(
+        BaseOptions(
+          baseUrl: AppConstant.baseUrl,
+          connectTimeout: const Duration(seconds: 100),
+          receiveTimeout: const Duration(seconds: 100),
+          responseType: ResponseType.json,
+        ),
+      ) {
     if (Logger.mode == LogMode.debug) {
       _dio.interceptors.add(LoggerInterceptor());
     }
@@ -161,6 +159,8 @@ class ApiCalling {
           break;
         case ApiTypes.delete:
           response = await _dio.delete(url, data: data, options: options);
+        case ApiTypes.put:
+          response = await _dio.put(url, data: data, options: options);
           break;
       }
 
@@ -203,8 +203,11 @@ class ApiCalling {
 }
 
 class CustomResponse {
-  CustomResponse(
-      {this.response, this.statusCode, this.error = 'Something Went Wrong'});
+  CustomResponse({
+    this.response,
+    this.statusCode,
+    this.error = 'Something Went Wrong',
+  });
 
   final Response<dynamic>? response;
   final int? statusCode;

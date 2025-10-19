@@ -16,6 +16,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:wallpaper_manager_flutter/wallpaper_manager_flutter.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class WallpaperDetailScreen extends StatefulWidget {
   const WallpaperDetailScreen({super.key, required this.wallpaperId});
@@ -29,8 +30,313 @@ class _WallpaperDetailScreenState extends State<WallpaperDetailScreen> {
   bool isHomeLoading = false;
   bool isLockLoading = false;
   bool isBothLoading = false;
+  bool isDownloading = false; // ✅ Add download loading state
 
   final _wallpaperManager = WallpaperManagerFlutter();
+
+  // ✅ Updated download method
+  Future<void> _downloadWallpaper(String imageUrl) async {
+    setState(() {
+      isDownloading = true;
+    });
+
+    try {
+      debugPrint('Starting download process...');
+
+      // Request storage permission (remove the initial snackbar)
+      final hasPermission = await _requestStoragePermission();
+
+      if (!hasPermission) {
+        if (!mounted) return;
+        Get.snackbar(
+          'Permission Denied',
+          'Storage permission is required to download wallpapers',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+          duration: Duration(seconds: 3),
+        );
+        return;
+      }
+
+      debugPrint('Permission granted, starting download...');
+
+      // Show progress dialog
+      Get.dialog(
+        WillPopScope(
+          onWillPop: () async => false,
+          child: Dialog(
+            backgroundColor: Colors.transparent,
+            child: Container(
+              padding: EdgeInsets.all(20.w),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircularProgressIndicator(color: AppColor.mahroonColor),
+                  Gap(16.h),
+                  Text(
+                    'Downloading wallpaper...',
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      color: AppColor.textColor,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        barrierDismissible: false,
+      );
+
+      // Download the image
+      final file = await _downloadImageToGallery(imageUrl);
+
+      // Close progress dialog
+      if (Get.isDialogOpen ?? false) {
+        Get.back();
+      }
+
+      if (file != null) {
+        debugPrint('Download successful: ${file.path}');
+
+        if (!mounted) return;
+        Get.snackbar(
+          'Success',
+          'Wallpaper downloaded successfully!\nSaved to: Downloads/BhaktiBhav',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+          duration: Duration(seconds: 3),
+        );
+      } else {
+        if (!mounted) return;
+        Get.snackbar(
+          'Error',
+          'Failed to download wallpaper',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
+      // Close progress dialog if open
+      if (Get.isDialogOpen ?? false) {
+        Get.back();
+      }
+
+      debugPrint('Download error: $e');
+      if (!mounted) return;
+      Get.snackbar(
+        'Error',
+        'Download failed: ${e.toString()}',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isDownloading = false;
+        });
+      }
+    }
+  }
+
+  // ✅ Enhanced permission request method
+  Future<bool> _requestStoragePermission() async {
+    if (Platform.isAndroid) {
+      try {
+        // Check current permission status first
+        PermissionStatus storageStatus = await Permission.storage.status;
+        PermissionStatus photosStatus = await Permission.photos.status;
+
+        debugPrint('Current storage permission status: $storageStatus');
+        debugPrint('Current photos permission status: $photosStatus');
+
+        // If already granted, return true
+        if (storageStatus.isGranted || photosStatus.isGranted) {
+          debugPrint('Permission already granted');
+          return true;
+        }
+
+        // Add a small delay to ensure UI is ready
+        await Future.delayed(Duration(milliseconds: 500));
+
+        // Request multiple permissions at once
+        Map<Permission, PermissionStatus> statuses = await [
+          Permission.storage,
+          Permission.photos,
+        ].request();
+
+        debugPrint('Permission request results:');
+        statuses.forEach((permission, status) {
+          debugPrint('$permission: $status');
+        });
+
+        // Check if any permission is granted
+        bool hasPermission = statuses.values.any((status) => status.isGranted);
+
+        if (hasPermission) {
+          debugPrint('Permission granted after request');
+          return true;
+        }
+
+        // Check if permanently denied
+        bool isPermanentlyDenied = statuses.values.any(
+          (status) => status.isPermanentlyDenied,
+        );
+
+        if (isPermanentlyDenied) {
+          debugPrint('Permission permanently denied, showing settings dialog');
+          _showPermissionDialog();
+          return false;
+        }
+
+        // If denied but not permanently, show explanation
+        if (statuses.values.any((status) => status.isDenied)) {
+          debugPrint('Permission denied, showing explanation');
+          _showPermissionExplanationDialog();
+          return false;
+        }
+
+        return false;
+      } catch (e) {
+        debugPrint('Error requesting permission: $e');
+        return false;
+      }
+    } else if (Platform.isIOS) {
+      PermissionStatus result = await Permission.photos.request();
+      debugPrint('iOS photos permission result: $result');
+      return result.isGranted;
+    }
+
+    return true; // For other platforms
+  }
+
+  // ✅ Show dialog to open app settings
+  void _showPermissionDialog() {
+    Get.dialog(
+      AlertDialog(
+        title: Text('Permission Required'),
+        content: Text(
+          'Storage permission is required to download wallpapers. Please grant permission from app settings.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Get.back(), child: Text('Cancel')),
+          TextButton(
+            onPressed: () {
+              Get.back();
+              openAppSettings(); // This opens app settings
+            },
+            child: Text('Settings'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ✅ Show explanation dialog for permission
+  void _showPermissionExplanationDialog() {
+    Get.dialog(
+      AlertDialog(
+        title: Text('Storage Permission Required'),
+        content: Text(
+          'This app needs storage permission to download wallpapers to your device. Please grant the permission to continue.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Get.back(), child: Text('Cancel')),
+          TextButton(
+            onPressed: () async {
+              Get.back();
+              // Try requesting permission again
+              await Future.delayed(Duration(milliseconds: 300));
+              _requestPermissionAgain();
+            },
+            child: Text('Try Again'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ✅ Try requesting permission again
+  Future<void> _requestPermissionAgain() async {
+    try {
+      PermissionStatus storageResult = await Permission.storage.request();
+      debugPrint('Second storage permission request: $storageResult');
+
+      if (!storageResult.isGranted) {
+        PermissionStatus photosResult = await Permission.photos.request();
+        debugPrint('Second photos permission request: $photosResult');
+
+        if (!photosResult.isGranted) {
+          Get.snackbar(
+            'Permission Required',
+            'Storage permission is needed to download wallpapers',
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.orange,
+            colorText: Colors.white,
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint('Error in second permission request: $e');
+    }
+  }
+
+  // ✅ Download image to local storage
+  Future<File?> _downloadImageToGallery(String url) async {
+    try {
+      final dio = Dio();
+
+      // Get downloads directory
+      Directory? directory;
+      if (Platform.isAndroid) {
+        directory = Directory('/storage/emulated/0/Download/BhaktiBhav');
+      } else {
+        directory = await getApplicationDocumentsDirectory();
+      }
+
+      // Create directory if it doesn't exist
+      if (!await directory.exists()) {
+        await directory.create(recursive: true);
+      }
+
+      // Generate unique filename
+      final fileName = 'wallpaper_${DateTime.now().millisecondsSinceEpoch}.jpg';
+      final file = File('${directory.path}/$fileName');
+
+      // Download with progress
+      await dio.download(
+        url,
+        file.path,
+        onReceiveProgress: (received, total) {
+          if (total != -1) {
+            final progress = (received / total * 100).toStringAsFixed(0);
+            debugPrint('Download progress: $progress%');
+          }
+        },
+        options: Options(
+          responseType: ResponseType.bytes,
+          followRedirects: true,
+          headers: {
+            'User-Agent':
+                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+          },
+        ),
+      );
+
+      return file;
+    } catch (e) {
+      debugPrint('Error downloading image: $e');
+      return null;
+    }
+  }
 
   Future<File> _downloadToFileWithDio(
     String url, {
@@ -273,6 +579,7 @@ class _WallpaperDetailScreenState extends State<WallpaperDetailScreen> {
       },
     );
   }
+
   @override
   Widget build(BuildContext context) {
     HomeController homeController = Get.find<HomeController>();
@@ -308,7 +615,9 @@ class _WallpaperDetailScreenState extends State<WallpaperDetailScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: SingleChildScrollView(
               child: FutureBuilder(
-                future: homeController.fetchSingleWallpaperData(widget.wallpaperId),
+                future: homeController.fetchSingleWallpaperData(
+                  widget.wallpaperId,
+                ),
                 builder: (context, asyncSnapshot) {
                   if (asyncSnapshot.connectionState ==
                       ConnectionState.waiting) {
@@ -407,17 +716,8 @@ class _WallpaperDetailScreenState extends State<WallpaperDetailScreen> {
                             InkWell(
                               onTap: () {
                                 // Handle apply action
-                                final uri = Uri.parse(
+                                _downloadWallpaper(
                                   wallpaperModel.imageUrl ?? '',
-                                );
-                                try {
-                                  launchUrl(uri);
-                                } catch (e) {
-                                  throw 'There was an error trying to launch the URL: $uri';
-                                }
-                                // Handle download action
-                                debugPrint(
-                                  'Downloaded wallpaper ${wallpaperModel.id ?? ''}',
                                 );
                               },
                               child: Container(
@@ -473,6 +773,7 @@ class _WallpaperDetailScreenState extends State<WallpaperDetailScreen> {
                             ),
                           ],
                         ),
+                        Gap(20.h),
                       ],
                     );
                   }
@@ -481,6 +782,48 @@ class _WallpaperDetailScreenState extends State<WallpaperDetailScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  // ✅ Helper method to build action buttons
+  Widget _buildActionButton({
+    required BuildContext context,
+    required String label,
+    required VoidCallback onTap,
+    required bool isLoading,
+  }) {
+    return InkWell(
+      onTap: isLoading ? null : onTap,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 15.sp, vertical: 8.sp),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10.r),
+          border: Border.all(
+            color: isLoading
+                ? AppColor.mahroonColor.withOpacity(0.5)
+                : AppColor.mahroonColor,
+          ),
+          color: isLoading ? Colors.grey.withOpacity(0.1) : Colors.transparent,
+        ),
+        child: isLoading
+            ? SizedBox(
+                width: 20.w,
+                height: 20.h,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColor.mahroonColor,
+                ),
+              )
+            : Text(
+                label,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: isLoading
+                      ? AppColor.mahroonColor.withOpacity(0.5)
+                      : AppColor.mahroonColor,
+                  fontSize: 16.sp,
+                ),
+              ),
       ),
     );
   }

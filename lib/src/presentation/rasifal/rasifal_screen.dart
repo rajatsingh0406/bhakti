@@ -69,8 +69,8 @@ class RasifalScreen extends StatelessWidget {
                                   crossAxisCount: 3,
                                   // childAspectRatio: 0.8,
                                   mainAxisExtent: 115.h,
-                                  crossAxisSpacing: 20,
-                                  mainAxisSpacing: 20,
+                                  crossAxisSpacing: 20.sp,
+                                  mainAxisSpacing: 20.sp,
                                 ),
                             itemCount: rashifalItems.length,
                             shrinkWrap: true,
@@ -340,12 +340,13 @@ class RasifalScreen extends StatelessWidget {
                                         child: Center(
                                           child: Text(
                                             rashifalItem.name?.en ?? '',
-                                            // textAlign: TextAlign.center,
-                                            style: TextStyle(
-                                              fontSize: 13.sp,
-                                              // fontWeight: FontWeight.bold,
-                                              color: AppColor.white,
-                                            ),
+                                            style: Theme.of(  context)
+                                                .textTheme
+                                                .bodyMedium
+                                                ?.copyWith(
+                                                  fontSize: 13.sp,
+                                                  color: AppColor.white,
+                                                ),
                                           ),
                                         ),
                                       ),

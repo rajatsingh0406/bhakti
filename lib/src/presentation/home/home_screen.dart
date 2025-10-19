@@ -1,18 +1,22 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:bhakti_bhav/l10n/app_localizations.dart';
+import 'package:bhakti_bhav/src/application/auth/auth_controller.dart';
 import 'package:bhakti_bhav/src/application/home/home_controller.dart';
 import 'package:bhakti_bhav/src/core/router/routes.dart';
 import 'package:bhakti_bhav/src/data/model/home/day_thought_model.dart';
 import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
 import 'package:bhakti_bhav/src/presentation/core/utils/string_constant.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/common_app_header.dart';
+import 'package:bhakti_bhav/src/presentation/core/widget/common_dialog.dart';
 import 'package:bhakti_bhav/src/presentation/home/widget/danik_patra_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:whatsapp_unilink/whatsapp_unilink.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -20,6 +24,8 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final HomeController homeController = Get.find<HomeController>();
+    final AuthController authController = Get.find<AuthController>();
+    debugPrint('is user loggedd in ---- ${authController.isUserLoggedIn}');
 
     return Scaffold(
       body: Container(
@@ -139,7 +145,7 @@ class HomeScreen extends StatelessWidget {
                                       '';
                                   if (title == 'हिन्दी कैलेंडर') {
                                     Get.toNamed(Routes.calendar);
-                                  } else if (title == 'कथा') {
+                                  } else if (title == 'व्रत कथा') {
                                     Get.toNamed(Routes.kathaCategory);
                                   } else if (title == 'जप माला') {
                                     Get.toNamed('/japmala');
@@ -153,61 +159,50 @@ class HomeScreen extends StatelessWidget {
                                   }
                                 }
 
-                                // final bool isPaid =
-                                //     category.isPaid ??
-                                //     false; // set true to test paid flow
-                                // if (!isPaid) {
-                                //   openCategory();
-                                //   return;
-                                // }
                                 // openCategory();
 
-                                final loggedIn = await homeController
-                                    .checkLoggedIn();
+                                final loggedIn =
+                                    authController.isUserLoggedIn.value;
                                 final subscribed = await homeController
                                     .checkSubscription();
 
                                 debugPrint('Logged in status: $loggedIn');
                                 debugPrint('Subscription status: $subscribed');
 
-                                if (loggedIn && subscribed) {
+                                if (loggedIn) {
                                   openCategory();
                                   return;
                                 }
 
-                                if (loggedIn && !subscribed) {
-                                  Get.defaultDialog(
-                                    title: 'Subscription Required',
-                                    middleText:
-                                        'Please subscribe to access this feature.',
-                                    textConfirm: 'Subscribe',
-                                    textCancel: 'Cancel',
-                                    onConfirm: () {
-                                      Get.back();
-                                      Get.toNamed(Routes.subscriptionScreen);
-                                    },
-                                  );
-                                  return;
-                                }
+                                // if (loggedIn && !subscribed) {
+                                //   Get.defaultDialog(
+                                //     title: 'Subscription Required',
+                                //     middleText:
+                                //         'Please subscribe to access this feature.',
+                                //     textConfirm: 'Subscribe',
+                                //     textCancel: 'Cancel',
+                                //     onConfirm: () {
+                                //       Get.back();
+                                //       Get.toNamed(Routes.subscriptionScreen);
+                                //     },
+                                //   );
+                                //   return;
+                                // }
 
-                                // not logged in
-                                Get.defaultDialog(
-                                  title: 'Login Required',
-                                  middleText:
-                                      'Please log in to access this feature.',
-                                  textConfirm: 'Login',
-                                  textCancel: 'Cancel',
-                                  onConfirm: () {
-                                    Get.back();
-                                    Get.toNamed(Routes.login);
+                                // // not logged in
+                                showDialog(
+                                  context: context,
+                                  barrierDismissible: true,
+                                  builder: (BuildContext context) {
+                                    return CommonDialog(
+                                      title: '',
+                                      content: '',
+                                      onConfirm: () {},
+                                    );
                                   },
                                 );
                               },
                               child: Container(
-                                // padding: EdgeInsets.symmetric(
-                                //   horizontal: 10.sp,
-                                //   vertical: 10.sp,
-                                // ),
                                 decoration: BoxDecoration(
                                   color: AppColor.white,
                                   borderRadius: BorderRadius.circular(15.r),
@@ -280,12 +275,26 @@ class HomeScreen extends StatelessWidget {
                   Gap(40.h),
                   InkWell(
                     onTap: () {
-                      Get.toNamed(Routes.wallpaper);
+                      if (!authController.isUserLoggedIn.value) {
+                        showDialog(
+                          context: context,
+                          barrierDismissible: true,
+                          builder: (BuildContext context) {
+                            return CommonDialog(
+                              title: '',
+                              content: '',
+                              onConfirm: () {},
+                            );
+                          },
+                        );
+                      } else {
+                        Get.toNamed(Routes.wallpaper);
+                      }
                     },
                     child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: 16.sp),
                       child: Container(
-                        height: 80.h,
+                        height: 90.h,
                         width: double.infinity,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
@@ -314,7 +323,7 @@ class HomeScreen extends StatelessWidget {
                                         ),
                                   ),
                                   Text(
-                                    '(wallpaper)',
+                                    '(Wallpaper)',
                                     style: Theme.of(context).textTheme.bodyLarge
                                         ?.copyWith(
                                           color: AppColor.textColor,
@@ -444,22 +453,80 @@ class HomeScreen extends StatelessWidget {
                                           mainAxisAlignment:
                                               MainAxisAlignment.center,
                                           children: [
-                                            Image.asset(
-                                              'assets/images/share.png',
-                                              height: 24.sp,
-                                              width: 24.sp,
+                                            // InkWell(
+                                            //   onTap: () {
+                                            //     debugPrint('Share tapped');
+                                            //     final url =
+                                            //         'https://bhaktibhav.app/chalisa/${thoughts?.id ?? ''}';
+                                            //     Share.share(
+                                            //       'Explore this chalisa with Kabir 🏛️ $url',
+                                            //     );
+                                            //     // Handle share action
+                                            //   },
+                                            //   child: Image.asset(
+                                            //     'assets/images/share.png',
+                                            //     height: 24.sp,
+                                            //     width: 24.sp,
+                                            //   ),
+                                            // ),\
+                                            InkWell(
+                                              onTap: () {
+                                                debugPrint('Share tapped');
+
+                                                // ✅ Create thought share message
+                                                final thoughtText =
+                                                    thoughts?.thought?.hi ??
+                                                    'आपका दिन मंगलमय हो';
+                                                final authorText =
+                                                    thoughts?.author?.hi ?? '';
+
+                                                final shareMessage =
+                                                    '''
+🌸 आज का सुविचार 🌸
+
+"$thoughtText"
+
+${authorText.isNotEmpty ? '- $authorText' : ''}
+
+🙏 Bhakti Bhav App से अधिक आध्यात्मिक सामग्री पाएं:
+📱 https://bhaktibhav.app
+    '''
+                                                        .trim();
+
+                                                Share.share(shareMessage);
+                                              },
+                                              child: Image.asset(
+                                                'assets/images/share.png',
+                                                height: 24.sp,
+                                                width: 24.sp,
+                                              ),
                                             ),
+
                                             Gap(20.w),
-                                            Image.asset(
-                                              'assets/images/whatsapp.png',
-                                              height: 24.sp,
-                                              width: 24.sp,
+                                            InkWell(
+                                              onTap: () async {
+                                                debugPrint('WhatsApp tapped');
+                                                _shareToWhatsAppContact(
+                                                  thoughts,
+                                                );
+                                              },
+                                              child: Image.asset(
+                                                'assets/images/whatsapp.png',
+                                                height: 24.sp,
+                                                width: 24.sp,
+                                              ),
                                             ),
                                             // Gap(20.w),
-                                            // Image.asset(
-                                            //   'assets/images/pdf.png',
-                                            //   height: 24.sp,
-                                            //   width: 24.sp,
+                                            // InkWell(
+                                            //   onTap: () {
+                                            //     debugPrint('PDF tapped');
+                                            //     // Handle PDF share action
+                                            //   },
+                                            //   child: Image.asset(
+                                            //     'assets/images/pdf.png',
+                                            //     height: 24.sp,
+                                            //     width: 24.sp,
+                                            //   ),
                                             // ),
                                           ],
                                         ),
@@ -496,7 +563,7 @@ class HomeScreen extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'पूजा करो!',
+                              'पूजा करे!',
                               style: Theme.of(context).textTheme.bodyMedium
                                   ?.copyWith(
                                     color: AppColor.textColor,
@@ -507,39 +574,48 @@ class HomeScreen extends StatelessWidget {
                             Gap(10.h),
                             Image.asset(
                               'assets/newAssets/temple.png',
-                              height: 100.sp,
-                              width: 100.sp,
+                              height: 120.sp,
+                              width: 130.sp,
                             ),
                             Gap(20.h),
-                            Container(
-                              width: 120.w,
-                              decoration: BoxDecoration(
-                                color: AppColor.mahroonColor,
-                                borderRadius: BorderRadius.circular(30.r),
-                              ),
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 5.sp,
-                                vertical: 8.sp,
-                              ),
-                              child: Row(
-                                children: [
-                                  Image.asset('assets/newAssets/diya_left.png'),
-                                  Gap(5.w),
-                                  Text(
-                                    'Click Here',
-                                    style: Theme.of(context).textTheme.bodySmall
-                                        ?.copyWith(
-                                          color: AppColor.white,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 12.sp,
-                                        ),
-                                  ),
-                                  Gap(5.w),
-                                  // Spacer(),
-                                  Image.asset(
-                                    'assets/newAssets/diya_right.png',
-                                  ),
-                                ],
+                            InkWell(
+                              onTap: () {
+                                Get.toNamed(Routes.puja);
+                              },
+                              child: Container(
+                                width: 120.w,
+                                decoration: BoxDecoration(
+                                  color: AppColor.mahroonColor,
+                                  borderRadius: BorderRadius.circular(30.r),
+                                ),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 5.sp,
+                                  vertical: 8.sp,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Image.asset(
+                                      'assets/newAssets/diya_left.png',
+                                    ),
+                                    Gap(5.w),
+                                    Text(
+                                      'Click Here',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
+                                            color: AppColor.white,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 12.sp,
+                                          ),
+                                    ),
+                                    Gap(5.w),
+                                    // Spacer(),
+                                    Image.asset(
+                                      'assets/newAssets/diya_right.png',
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ],
@@ -660,5 +736,35 @@ class HomeScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  // ✅ Method to share to specific WhatsApp contact (optional)
+  Future<void> _shareToWhatsAppContact(dynamic thoughts) async {
+    try {
+      final thoughtText = thoughts?.thought?.hi ?? 'आपका दिन मंगलमय हो';
+      final authorText = thoughts?.author?.hi ?? '';
+
+      final messageText =
+          '''
+🌸 आज का सुविचार 🌸
+
+"$thoughtText"
+
+${authorText.isNotEmpty ? '- $authorText' : ''}
+
+🙏 Bhakti Bhav App से अधिक आध्यात्मिक सामग्री पाएं:
+📱 https://bhaktibhav.app
+
+🌺 चालीसा • मंत्र • आरती • वॉलपेपर 🌺
+      '''
+              .trim();
+
+      // ✅ Create WhatsApp UniLink with phone number
+      final link = WhatsAppUnilink(text: messageText);
+
+      await launchUrl(Uri.parse('$link'), mode: LaunchMode.externalApplication);
+    } catch (e) {
+      debugPrint('Error sharing to WhatsApp contact: $e');
+    }
   }
 }

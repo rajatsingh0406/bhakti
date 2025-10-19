@@ -11,7 +11,10 @@ import 'package:bhakti_bhav/src/presentation/login/login_screen.dart';
 import 'package:bhakti_bhav/src/presentation/login/otp_screen.dart';
 import 'package:bhakti_bhav/src/presentation/mantra/mantra_details_screen.dart';
 import 'package:bhakti_bhav/src/presentation/mantra/mantra_screen.dart';
+import 'package:bhakti_bhav/src/presentation/profile/edit_profile_screen.dart';
 import 'package:bhakti_bhav/src/presentation/profile/profile_screen.dart';
+import 'package:bhakti_bhav/src/presentation/puja/puja_detail_screen.dart';
+import 'package:bhakti_bhav/src/presentation/puja/puja_screen.dart';
 import 'package:bhakti_bhav/src/presentation/rasifal/rasifal_screen.dart';
 import 'package:bhakti_bhav/src/presentation/setting/setting_screen.dart';
 import 'package:bhakti_bhav/src/presentation/splash/splash_screen.dart';
@@ -53,6 +56,9 @@ mixin Routes {
   static const String chalisaDetail = '/chalisaDetail';
   static const String arti = '/arti';
   static const String singleArti = '/singleArti';
+  static const String puja = '/puja';
+  static const String pujaDetail = '/pujaDetail';
+  static const String editProfile = '/editProfile';
 
   static List<GetPage<dynamic>> pages = [
     GetPage(name: initial, page: () => const SplashScreen()),
@@ -64,7 +70,11 @@ mixin Routes {
       name: kathaCategoryDetail,
       page: () {
         final args = Get.arguments as Map<String, dynamic>;
-        return KathaCategoryDetailScreen(kathaModel: args['page']);
+        return KathaCategoryDetailScreen(
+          kathaModel: args['page'],
+          titleHindi: args['titleHindi'],
+          titleEnglish: args['titleEnglish'],
+        );
       },
     ),
     GetPage(name: vrat, page: () => const VratScreen()),
@@ -104,6 +114,8 @@ mixin Routes {
       },
     ),
     GetPage(name: profile, page: () => const ProfileScreen()),
+    // GetPage(name: profile, page: () => const ProfileScreen()),
+    GetPage(name: setting, page: () => const SettingScreen()),
     GetPage(name: subscriptionScreen, page: () => const SubscriptionScreen()),
     GetPage(name: setting, page: () => const SettingScreen()),
 
@@ -136,5 +148,18 @@ mixin Routes {
         return ArtiDetailScreen(artiId: args['page']);
       },
     ),
+    GetPage(name: puja, page: () => const PujaScreen()),
+    GetPage(
+  name: pujaDetail,
+  page: () {
+    final args = Get.arguments as Map<String, dynamic>? ?? {};
+    return PujaDetailScreen(
+      pujaId: args['pujaId'] as String? ?? '',
+      pujaHindi: args['pujaHindi'] as String? ?? '',
+      pujaEnglish: args['pujaEnglish'] as String? ?? '',
+    );
+  },
+),
+GetPage(name: editProfile, page: () => const EditProfileScreen()),
   ];
 }

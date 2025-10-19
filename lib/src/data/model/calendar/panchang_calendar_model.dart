@@ -128,6 +128,7 @@ class Festival {
     DateTime? date;
     Month? name;
     String? kathaId;
+    String? accessType;
     String? id;
     String? createdAt;
     String? updatedAt;
@@ -136,6 +137,7 @@ class Festival {
         this.date,
         this.name,
         this.kathaId,
+        this.accessType,
         this.id,
         this.createdAt,
         this.updatedAt,
@@ -145,6 +147,7 @@ class Festival {
         date: json["date"] == null ? null : DateTime.parse(json["date"]),
         name: json["name"] == null ? null : Month.fromJson(json["name"]),
         kathaId: json["kathaId"],
+        accessType: json["accessType"],
         id: json["_id"],
         createdAt: json["createdAt"],
         updatedAt: json["updatedAt"],
@@ -154,6 +157,7 @@ class Festival {
         "date": "${date!.year.toString().padLeft(4, '0')}-${date!.month.toString().padLeft(2, '0')}-${date!.day.toString().padLeft(2, '0')}",
         "name": name?.toJson(),
         "kathaId": kathaId,
+        "accessType": accessType,
         "_id": id,
         "createdAt": createdAt,
         "updatedAt": updatedAt,

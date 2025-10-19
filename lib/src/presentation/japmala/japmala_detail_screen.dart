@@ -29,6 +29,17 @@ class _JapmalaDetailScreenState extends State<JapmalaDetailScreen> {
     super.dispose();
   }
 
+  double _getAdaptiveFontSize(String text) {
+    // You can adjust the logic here to fit your needs
+    if (text.length <= 10) {
+      return 24.sp;
+    } else if (text.length <= 20) {
+      return 22.sp;
+    } else {
+      return 20.sp;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final total = widget.japMala.names?.length ?? 0;
@@ -55,7 +66,7 @@ class _JapmalaDetailScreenState extends State<JapmalaDetailScreen> {
                   titleEnglish: widget.japMala.title?.en ?? '',
                   subtitle: 'जाप माला (Jaap Maala)',
                 ),
-                Gap(40.h),
+                Gap(30.h),
                 Expanded(
                   child: PageView.builder(
                     controller: _pageController,
@@ -84,19 +95,26 @@ class _JapmalaDetailScreenState extends State<JapmalaDetailScreen> {
                               Image.asset(
                                 'assets/newAssets/jaapMala_leaf.png',
                                 height: 250.h,
+                                fit: BoxFit.contain,
                               ),
-                              Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                              Container(
+                                width: 170.w,
+                                constraints: BoxConstraints(maxHeight: 90.h),
+                                padding: EdgeInsets.symmetric(horizontal: 12.w),
                                 child: Text(
                                   name?.name?.hi ?? '',
-                                  maxLines: 1,
+                                  maxLines: 2,
                                   style: Theme.of(context).textTheme.titleMedium
                                       ?.copyWith(
                                         color: AppColor.mahroonColor,
-                                        fontSize: 22.sp,
+                                        fontSize: _getAdaptiveFontSize(
+                                          name?.name?.hi ?? '',
+                                        ),
                                         fontWeight: FontWeight.bold,
+                                        height: 1.2,
                                       ),
                                   textAlign: TextAlign.center,
+                                  // overflow: TextOverflow.ellipsis,
                                 ),
                               ),
                             ],

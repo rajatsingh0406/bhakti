@@ -1,4 +1,5 @@
 import 'package:bhakti_bhav/src/application/arti/arti_controller.dart';
+import 'package:bhakti_bhav/src/application/audio/audio_player_controller.dart';
 import 'package:bhakti_bhav/src/data/model/arti/single_arti_model.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/common_two_button_widget.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/custom_appbar.dart';
@@ -8,6 +9,7 @@ import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
+import 'package:share_plus/share_plus.dart';
 
 class ArtiDetailScreen extends StatelessWidget {
   const ArtiDetailScreen({super.key, required this.artiId});
@@ -16,6 +18,9 @@ class ArtiDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ArtiController artiController = Get.find<ArtiController>();
+    final AudioPlayerController audioController =
+        Get.find<AudioPlayerController>();
+    debugPrint('arti id in detail screen: $artiId');
     return Scaffold(
       body: Container(
         width: MediaQuery.of(context).size.width,
@@ -50,8 +55,8 @@ class ArtiDetailScreen extends StatelessWidget {
                         children: [
                           Obx(
                             () => CustomAppbar(
-                              titleHindi: chalisa?.name?.hi,
-                              titleEnglish: chalisa?.name?.en,
+                              titleHindi: chalisa?.name?.hi ?? '',
+                              titleEnglish: chalisa?.name?.en ?? '',
                               title: 'आरती (Arti)',
                               isHindi: artiController.isHindi.value,
                               onToggleLanguage: artiController.toggleLanguage,
@@ -69,15 +74,38 @@ class ArtiDetailScreen extends StatelessWidget {
                             ),
                           ),
                           CommonTwoButtonWidget(
-                            firstText: isHindi ? 'शेयर करें' : 'Share Karen',
-                            secondText: isHindi ? 'आरती सुनें' : 'Arti Sunen',
+                            firstText: isHindi ? 'शेयर करें' : 'Share',
+                            secondText: isHindi ? 'आरती सुनें' : 'Arti',
+                            audioUrl: chalisa?.audioUrl??'',
                             onFirstTap: () {
-                              debugPrint('this is the share icon tap');
+                              debugPrint('this is the share icon tap ------- $artiId');
+
+                              final url = 'https://bhaktibhav.app/aarti/$artiId';
+                              Share.share('Explore this story with Bhakti Bhav 🏛️ $url');
                             },
                             onSecondTap: () {
+
                               debugPrint(
                                 'this is the katha icon tap --- ${chalisa?.audioUrl} --- ${chalisa?.name?.hi}',
                               );
+                               if (chalisa?.audioUrl !=
+                                                    null) {
+                                                  final track = audioController
+                                                      .setTrack(
+                                                        id: '${chalisa?.id}',
+                                                        title:
+                                                            chalisa?.name?.hi ??
+                                                            'मंत्र',
+                                                        thumbnail:
+                                                            chalisa?.imageUrl ??
+                                                            '',
+                                                        audioUrl:
+                                                            chalisa?.audioUrl??'',
+                                                        gif: '',
+                                                        liked: false,
+                                                      );
+                                                  audioController.play(track);
+                                                }
                             },
                           ),
                           // Gap(25.h),
@@ -178,8 +206,8 @@ class ArtiDetailScreen extends StatelessWidget {
                                   fontSize: FontSize(fontSize),
                                   textAlign: TextAlign.center,
                                 ),
-                                // ensure paragraphs are centered too
                                 "p": Style(textAlign: TextAlign.center),
+                                "br": Style(display: Display.none),
                               },
                             ),
                           ),

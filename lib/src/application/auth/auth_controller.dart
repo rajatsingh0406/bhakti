@@ -1,256 +1,236 @@
-// import 'package:bhakti_bhav/src/core/router/app_router.dart';
-// import 'package:bhakti_bhav/src/core/router/routes.dart';
-// import 'package:bhakti_bhav/src/data/model/user/user_data.dart';
-// import 'package:bhakti_bhav/src/data/model/user/vendor_model.dart';
-// import 'package:bhakti_bhav/src/domain/use_cases/authentication.dart';
-// import 'package:flutter/material.dart';
-// import 'package:get/get.dart';
+import 'package:bhakti_bhav/src/core/router/routes.dart';
+import 'package:bhakti_bhav/src/core/utils/shared_preference.dart';
+import 'package:bhakti_bhav/src/data/model/user/updated_user_model.dart';
+import 'package:bhakti_bhav/src/data/model/user/user_model.dart';
+import 'package:bhakti_bhav/src/domain/repository/auth/authentication_repository.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
-// enum OnGoingAuthenticationProgress {
-//   none,
-//   inProgress,
-//   completed,
-//   failure,
-//   serverTimeOut,
-//   somethingWentWrong,
-//   noInternetConnection,
-// }
+class AuthController extends GetxController {
+  static AuthController get to => Get.find();
+  final AuthenticationRepository _authRepository;
+  AuthController(this._authRepository);
 
-// class AuthController extends GetxController {
-//   final AuthenticationUseCase _authUseCase;
+  RxBool isLoading = false.obs;
+  RxString mobileNumber = ''.obs;
+  RxString otp = ''.obs;
+  RxString token = ''.obs;
+  Rx<UserModel?> user = Rx<UserModel?>(null);
 
-//   AuthController(this._authUseCase);
+  // Add this reactive variable
+  RxBool isUserLoggedIn = false.obs;
 
-//   final TextEditingController usernameEditingController =
-//       TextEditingController();
-//   final TextEditingController passwordEditingController =
-//       TextEditingController();
+  @override
+  void onInit() {
+    super.onInit();
+    // Check login status when controller initializes
+    checkLoginStatus();
+  }
 
-//   RxBool isErrorOnUsernameField = false.obs;
-//   RxBool isErrorOnPasswordField = false.obs;
-//   RxBool isErrorOnWorkspaceUrlField = false.obs;
+  // Add this method to check login status
+  Future<void> checkLoginStatus() async {
+    try {
+      final loginStatus = await PrefManager.getLoggedInStatus();
+      isUserLoggedIn.value = loginStatus;
+      debugPrint('Login status checked: ${isUserLoggedIn.value}');
 
-//   RxString errorOnWorkspaceUrlMessage = ''.obs;
-//   RxString loginErrorMessage = ''.obs; // Add this for login error messages
+      // If user is logged in, get their token and user details
+      if (loginStatus) {
+        final accessToken = await PrefManager.getUserAccessToken();
+        if (accessToken != null && accessToken.isNotEmpty) {
+          token.value = accessToken;
+          try {
+            await getUserDetails(accessToken);
+          } catch (e) {
+            debugPrint('Failed to fetch user details on init: $e');
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('Error checking login status: $e');
+      isUserLoggedIn.value = false;
+    }
+  }
 
-//   RxBool isPasswordVisible = false.obs;
-//   RxBool isLoading = false.obs;
+  Future<void> generateOtp(String number) async {
+    final result = await _authRepository.generateOtp(number);
+    if (result != null && result['success'] == true) {
+      mobileNumber.value = number;
+      otp.value = result['otp'];
+      Get.toNamed(Routes.otp);
+    } else {
+      debugPrint('OTP Generation Failed: ${result?['message']}');
+    }
+    debugPrint('OTP Generation Result: $result');
+  }
 
-//   //currently this is based on stored serviceToken
-//   //if the serviceToken is present in local db -> user logged in
-//   //if the serviceToken is not present in local db -> user logged out
-//   RxBool isUserLoggedIn = false.obs;
+  Future<void> verifyOtp(String otp) async {
+    try {
+      isLoading.value = true; // ✅ Set loading state
+      debugPrint('Verifying OTP for mobile: ${mobileNumber.value}');
+      debugPrint('OTP being verified: $otp');
 
-//   UserData? userData;
-//   Vendor? vendor; // Add vendor data
+      final result = await _authRepository.verifyOtp(
+        mobileNumber.value,
+        otp,
+      );
 
-//   @override
-//   Future<void> onInit() async {
-//     super.onInit();
-//   }
+      debugPrint('OTP Verification Result: $result');
 
-//   Future<void> login() async {
-//     try {
-//       isLoading.value = true;
-//       loginErrorMessage.value = ''; // Clear previous error messages
+      // ✅ Check for successful verification
+      if (result != null && result['success'] == true) {
+        debugPrint('✅ OTP Verification Successful');
 
-//       final username = usernameEditingController.text.trim();
-//       final password = passwordEditingController.text.trim();
+        token.value = result['token'];
+        debugPrint('Token received: ${token.value}');
 
-//       // Validate credentials first
-//       if (!validateLoginCredentials(username, password)) {
-//         return;
-//       }
+        // Save token and login status
+        await PrefManager.setUserAccessToken(token.value);
+        await PrefManager.setLoggedInStatusTrue();
+        isUserLoggedIn.value = true;
 
-//       // Call authentication use case and get the result
-//       final result = await _authUseCase.login(username, password);
+        // Get user details
+        await getUserDetails(token.value);
 
-//       // Check if login was successful
-//       if (result.isSuccess) {
-//         // Login successful - save data and navigate
-//         userData = result.userData;
-//         vendor = result.vendor;
+        // Navigate to home only after successful verification
+        Get.offAllNamed(Routes.home);
+        debugPrint('✅ Successfully navigated to home screen');
+      } else {
+        // ✅ Handle OTP verification failure
+        debugPrint('❌ OTP Verification Failed: ${result?['message']}');
+        String errorMessage =
+            result?['message'] ?? 'Invalid OTP. Please try again.';
 
-//         // Update login status
-//         await checkIfUserLoggedIn();
+        // Show error message to user
+        Get.snackbar(
+          'Verification Failed',
+          errorMessage,
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+          duration: Duration(seconds: 3),
+          icon: Icon(Icons.error, color: Colors.white),
+        );
 
-//         // Navigate to home screen
-//         AppRouter.pushNamed(Routes.home);
+        // Optionally clear the OTP field for retry
+        otp = '';
+      }
+    } catch (e) {
+      debugPrint('❌ Exception during OTP verification: $e');
 
-//         // Show success message
-//         Get.snackbar(
-//           'Success',
-//           'Welcome back, ${vendor?.fullName ?? vendor?.userName ?? 'User'}!',
-//           backgroundColor: Colors.green,
-//           colorText: Colors.white,
-//           snackPosition: SnackPosition.TOP,
-//           duration: const Duration(seconds: 3),
-//         );
-//       } else {
-//         // Login failed - show error message
-//         loginErrorMessage.value =
-//             result.errorMessage ?? 'Login failed. Please try again.';
+      // Handle network or other errors
+      Get.snackbar(
+        'Error',
+        'Something went wrong. Please try again.',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+        duration: Duration(seconds: 3),
+        icon: Icon(Icons.error, color: Colors.white),
+      );
 
-//         // Show error snackbar
-//         Get.snackbar(
-//           'Login Failed',
-//           result.errorMessage ?? 'Invalid credentials. Please try again.',
-//           backgroundColor: Colors.red,
-//           colorText: Colors.white,
-//           snackPosition: SnackPosition.TOP,
-//           duration: const Duration(seconds: 4),
-//         );
+      // Clear OTP on error
+      otp = '';
+    } finally {
+      isLoading.value = false; // ✅ Always reset loading state
+    }
+  }
 
-//         // Set field errors based on error message
-//         if (result.errorMessage?.toLowerCase().contains('username') == true) {
-//           isErrorOnUsernameField.value = true;
-//         }
-//         if (result.errorMessage?.toLowerCase().contains('password') == true) {
-//           isErrorOnPasswordField.value = true;
-//         }
-//       }
-//     } catch (e) {
-//       // Handle unexpected errors
-//       loginErrorMessage.value = 'Something went wrong. Please try again.';
+  Future<UserModel> getUserDetails(String token) async {
+    debugPrint('Fetching user details with token: $token');
+    final userDetails = await _authRepository.getUserDetails(token);
+    debugPrint('User Details fetched successfully --- ${userDetails.toJson()}');
+    debugPrint('User Details: $userDetails');
+    user.value = userDetails;
+    return userDetails;
+  }
 
-//       Get.snackbar(
-//         'Error',
-//         'Something went wrong. Please check your internet connection and try again.',
-//         backgroundColor: Colors.red,
-//         colorText: Colors.white,
-//         snackPosition: SnackPosition.TOP,
-//         duration: const Duration(seconds: 4),
-//       );
+  Future<UpdatedUserModel> updateUserProfile(
+    String token,
+    Map<String, dynamic> updatedData,
+  ) async {
+    try {
+      isLoading.value = true; // ✅ Set loading state
+      debugPrint('Updating user profile with token: $token');
+      debugPrint('Updated Data: $updatedData');
 
-//       print('Login error: $e'); // For debugging
-//     } finally {
-//       isLoading.value = false;
-//     }
-//   }
+      final updatedUserDetails = await _authRepository.updateUserProfile(
+        token,
+        updatedData,
+      );
 
-//   Future<void> logout() async {
-//     try {
-//       isLoading.value = true;
+      debugPrint(
+        'User Profile updated successfully --- ${updatedUserDetails.toJson()}',
+      );
+      debugPrint('Updated User Details: ${updatedUserDetails.data?.doc}');
 
-//       await _authUseCase.logout();
+      if (updatedUserDetails.data?.doc != null) {
+        user.value = updatedUserDetails.data!.doc!.toUserModel();
+        debugPrint('UserModel updated successfully: ${user.value.toString()}');
+      }
 
-//       // Clear local data
-//       // await _localStorageService.clearUserServiceToken();
-//       // await _localStorageService.clearVendorData(); // Clear vendor data too
+      return updatedUserDetails;
+    } catch (e) {
+      debugPrint('Error updating user profile: $e');
+      rethrow; // ✅ Rethrow error to be handled in UI
+    } finally {
+      isLoading.value = false; // ✅ Always reset loading state
+    }
+  }
 
-//       // Update login status
-//       isUserLoggedIn.value = false;
-//       userData = null;
-//       vendor = null;
+  // Add logout method
+  Future<void> logout() async {
+    try {
+      isLoading.value = true;
 
-//       // Clear form
-//       clearLoginForm();
+      // Clear all stored data
+      await PrefManager.setLoggedInStatusFalse();
 
-//       // Navigate to login screen
-//       // AppRouter.pushNamed(Routes.login);
-//       AppRouter.replace(Routes.login);
+      // Update reactive variables
+      isUserLoggedIn.value = false;
+      mobileNumber.value = '';
+      otp.value = '';
+      token.value = '';
+      await PrefManager.removeUserData();
+      Get.offAllNamed(Routes.home);
 
-//       // Show logout message
-//       Get.snackbar(
-//         'Logged Out',
-//         'You have been successfully logged out.',
-//         backgroundColor: Colors.blue,
-//         colorText: Colors.white,
-//         snackPosition: SnackPosition.TOP,
-//         duration: const Duration(seconds: 2),
-//       );
-//     } catch (e) {
-//       // Handle logout error
-//       Get.snackbar(
-//         'Error',
-//         'Error during logout. Please try again.',
-//         backgroundColor: Colors.red,
-//         colorText: Colors.white,
-//         snackPosition: SnackPosition.TOP,
-//       );
-//       print('Logout error: $e'); // For debugging
-//     } finally {
-//       isLoading.value = false;
-//     }
-//   }
+      debugPrint('User logged out successfully');
+    } catch (e) {
+      debugPrint('Error during logout: $e');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+}
 
-//   Future<void> checkIfUserLoggedIn() async {
-//     try {
-//       // userData = await _localStorageService.readUserData();
-//       // vendor = await _localStorageService.readVendorData(); // Also read vendor data
-
-
-
-//       if (userData != null && userData!.serviceToken.isNotEmpty) {
-//         isUserLoggedIn.value = true;
-//       } else {
-//         isUserLoggedIn.value = false;
-//       }
-//     } catch (e) {
-//       // If there's an error, consider user as logged out
-//       isUserLoggedIn.value = false;
-//       userData = null;
-//       vendor = null;
-//     }
-//   }
-
-//   // Fixed navigation method - must check login status first
-//   Future<void> navigateFromSplash() async {
-//     // IMPORTANT: Check login status before navigating
-//     await checkIfUserLoggedIn();
-
-//     final isLoggedIn = isUserLoggedIn.value;
-
-//     if (isLoggedIn) {
-//       AppRouter.pushNamed(Routes.home);
-//     } else {
-//       AppRouter.pushNamed(Routes.login);
-//     }
-//   }
-
-//   // Updated validation method with better error handling
-//   bool validateLoginCredentials(String username, String password) {
-//     bool isValid = true;
-
-//     // Reset error states
-//     isErrorOnUsernameField.value = false;
-//     isErrorOnPasswordField.value = false;
-//     loginErrorMessage.value = '';
-
-//     // Validate username
-//     if (username.isEmpty) {
-//       isErrorOnUsernameField.value = true;
-//       loginErrorMessage.value = 'Please enter your username';
-//       isValid = false;
-//     }
-
-//     // Validate password
-//     if (password.isEmpty) {
-//       isErrorOnPasswordField.value = true;
-//       loginErrorMessage.value = 'Please enter your password';
-//       isValid = false;
-//     } else if (password.length < 6) {
-//       isErrorOnPasswordField.value = true;
-//       loginErrorMessage.value = 'Password must be at least 6 characters';
-//       isValid = false;
-//     }
-
-//     return isValid;
-//   }
-
-//   // Clear text controllers and reset error states
-//   void clearLoginForm() {
-//     usernameEditingController.clear();
-//     passwordEditingController.clear();
-//     isErrorOnUsernameField.value = false;
-//     isErrorOnPasswordField.value = false;
-//     loginErrorMessage.value = '';
-//   }
-
-//   // Method to clear error states when user starts typing
-//   void clearFieldErrors() {
-//     isErrorOnUsernameField.value = false;
-//     isErrorOnPasswordField.value = false;
-//     loginErrorMessage.value = '';
-//   }
-// }
+// Add this extension at the end of your updated_user_model.dart file
+extension DocToUserModel on Doc {
+  UserModel toUserModel() {
+    return UserModel(
+      id: id,
+      name: name,
+      mobileNumber: mobileNumber,
+      gender: gender,
+      isVerified: isVerified,
+      otp: otp,
+      otpExpiry: otpExpiry,
+      role: role,
+      active: active,
+      isDeleted: isDeleted,
+      loginAttempts: loginAttempts,
+      lockUntil: lockUntil,
+      imageUrl: imageUrl,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+      v: v,
+      otpExpiresAt: otpExpiresAt,
+      birthPlace: birthPlace,
+      dateOfBirth: dateOfBirth,
+      email: email,
+      state: state,
+      timeOfBirth: timeOfBirth,
+      userModelId: id, // Use id as userModelId
+    );
+  }
+}

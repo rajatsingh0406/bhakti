@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
+import 'package:bhakti_bhav/src/presentation/core/widget/card_blur_widget.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/custom_cache_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -12,11 +13,13 @@ class CommonImageTextBox extends StatelessWidget {
     required this.hindiTitle,
     required this.englishTitle,
     this.onTap,
+    this.isPaid,
   });
   final String imageUrl;
   final String hindiTitle;
   final String englishTitle;
   final VoidCallback? onTap;
+  final String? isPaid;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +31,6 @@ class CommonImageTextBox extends StatelessWidget {
             imageUrl: imageUrl,
             height: 150.h,
             borderRadius: BorderRadius.circular(10.r),
-            
           ),
           Positioned(
             right: 0,
@@ -72,6 +74,8 @@ class CommonImageTextBox extends StatelessWidget {
               ),
             ),
           ),
+          if(isPaid != 'free')
+           CardBlurWidget()
         ],
       ),
     );

@@ -46,6 +46,44 @@ class Helper {
     return months[month - 1];
   }
 
+ // Get day number only
+  String getDayNumber(DateTime? date) {
+    if (date == null) return '--';
+    return date.day.toString().padLeft(2, '0');
+  }
+
+  // Get Hindi day name
+  String getHindiDayName(DateTime? date) {
+    if (date == null) return '';
+    const hindiDays = ['सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार', 'रविवार'];
+    return hindiDays[date.weekday - 1];
+  }
+
+  // Get English day name
+  String getEnglishDayName(DateTime? date) {
+    if (date == null) return '';
+    const englishDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    return englishDays[date.weekday - 1];
+  }
+
+  // Get formatted date and day for calendar display
+  Map<String, String> getDateAndDay(DateTime? date) {
+    if (date == null) {
+      return {
+        'day': '--',
+        'hindiDayName': '',
+        'englishDayName': '',
+      };
+    }
+    
+    return {
+      'day': date.day.toString().padLeft(2, '0'),
+      'hindiDayName': getHindiDayName(date),
+      'englishDayName': '(${getEnglishDayName(date)})',
+    };
+  }
+  
+
   String formatFestivalDate(String dateStr) {
     try {
       final date = DateTime.parse(dateStr);

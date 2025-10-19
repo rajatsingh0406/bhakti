@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:bhakti_bhav/l10n/app_localizations.dart';
+import 'package:bhakti_bhav/src/application/auth/auth_controller.dart';
 import 'package:bhakti_bhav/src/core/router/routes.dart';
 import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
 import 'package:flutter/material.dart';
@@ -15,13 +16,13 @@ class CommonAppHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AuthController authController = Get.find<AuthController>();
     return Column(
       children: [
         Container(
           height: 50.h,
           padding: EdgeInsets.symmetric(horizontal: 12.sp),
           decoration: BoxDecoration(
-            // color: AppColor.boxColor.withOpacity(0.9),
             gradient: LinearGradient(
               colors: [AppColor.gradient1, AppColor.gradient2],
               begin: Alignment.topLeft,
@@ -43,12 +44,19 @@ class CommonAppHeader extends StatelessWidget {
                       ),
                     )
                   : const SizedBox(),
-              Text(
-                AppLocalizations.of(context)!.appTitle,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: AppColor.mahroonColor,
-                  fontSize: 20.sp,
-                  fontWeight: FontWeight.bold,
+              InkWell(
+                onTap: () {
+                  // Handle more options
+                  debugPrint('Menu icon tapped');
+                  Get.offAllNamed(Routes.home);
+                },
+                child: Text(
+                  AppLocalizations.of(context)!.appTitle,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: AppColor.mahroonColor,
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               const Spacer(),
@@ -58,17 +66,38 @@ class CommonAppHeader extends StatelessWidget {
               //     debugPrint('notification icon tapped');
               //   },
               //   child: Icon(
-              //     Icons.notifications_outlined,
+              //     Icons.notifications_none,
               //     color: AppColor.mahroonColor,
               //   ),
               // ),
+              // Gap(10.sp),
+              InkWell(
+                onTap: authController.isUserLoggedIn.value != false
+                    ? () {
+                        // Handle more options
+                        debugPrint('Profile icon tapped');
+                        Get.toNamed(Routes.subscriptionScreen);
+                      }
+                    : () {
+                        // Handle more options
+                        debugPrint('Profile icon tapped');
+                        Get.toNamed(Routes.login);
+                      },
+                child: Icon(Icons.currency_rupee, color: AppColor.mahroonColor),
+              ),
               Gap(10.sp),
               InkWell(
-                onTap: () {
-                  // Handle more options
-                  debugPrint('Profile icon tapped');
-                  Get.toNamed(Routes.profile);
-                },
+                onTap: authController.isUserLoggedIn.value != false
+                    ? () {
+                        // Handle more options
+                        debugPrint('Profile icon tapped');
+                        Get.toNamed(Routes.profile);
+                      }
+                    : () {
+                        // Handle more options
+                        debugPrint('Profile icon tapped');
+                        Get.toNamed(Routes.login);
+                      },
                 child: Icon(Icons.person_outline, color: AppColor.mahroonColor),
               ),
             ],

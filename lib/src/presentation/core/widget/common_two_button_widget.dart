@@ -10,11 +10,13 @@ class CommonTwoButtonWidget extends StatelessWidget {
     required this.secondText,
     required this.onFirstTap,
     required this.onSecondTap,
+    this.audioUrl,
   });
   final String firstText;
   final String secondText;
   final VoidCallback onFirstTap;
   final VoidCallback onSecondTap;
+  final String? audioUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +44,8 @@ class CommonTwoButtonWidget extends StatelessWidget {
                     Image.asset(
                       'assets/newAssets/share_icon.png',
                       width: 20.w,
-                      height: 20.h,color: AppColor.white,
+                      height: 20.h,
+                      color: AppColor.white,
                     ),
                     Gap(5.sp),
                     Text(
@@ -58,7 +61,7 @@ class CommonTwoButtonWidget extends StatelessWidget {
             ),
           ),
           Gap(10.h),
-          Expanded(
+        audioUrl!.isNotEmpty ? Expanded(
             child: InkWell(
               onTap: onSecondTap,
               child: Container(
@@ -93,7 +96,7 @@ class CommonTwoButtonWidget extends StatelessWidget {
                 ),
               ),
             ),
-          ),
+          ) : SizedBox.shrink(),
         ],
       ),
     );

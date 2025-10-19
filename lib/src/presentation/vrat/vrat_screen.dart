@@ -112,67 +112,6 @@ class VratScreen extends StatelessWidget {
                                           : const Center(
                                               child: Text('No image available'),
                                             ),
-                                      // Padding(
-                                      //   padding: EdgeInsets.symmetric(
-                                      //     horizontal: 50.sp,
-                                      //   ),
-                                      //   child: CustomCacheImage(
-                                      //     imageUrl: vrat.imagethumb,
-                                      //     height: 60.h,
-                                      //     width: 75.w,
-                                      //     borderRadius: BorderRadius.zero,
-                                      //     color: AppColor.transparentColor,
-                                      //     fit: BoxFit.cover,
-                                      //   ),
-                                      // ),
-                                      // vrat.imageUrl != null &&
-                                      //         vrat.imageUrl!.isNotEmpty
-                                      //     ? FutureBuilder<Size>(
-                                      //         future: ImageResize()
-                                      //             .getImageSize(vrat.imageUrl!),
-                                      //         builder: (context, snapshot) {
-                                      //           if (snapshot.connectionState ==
-                                      //               ConnectionState.waiting) {
-                                      //             return const Center(
-                                      //               child:
-                                      //                   CircularProgressIndicator(
-                                      //                     color: AppColor
-                                      //                         .mahroonColor,
-                                      //                   ),
-                                      //             );
-                                      //           }
-                                      //           if (snapshot.connectionState ==
-                                      //                   ConnectionState.done &&
-                                      //               snapshot.hasData) {
-                                      //             final size = snapshot.data!;
-                                      //             final aspectRatio =
-                                      //                 size.width / size.height;
-                                      //             // final aspectRatio = 740 / 740;
-                                      //             return Padding(
-                                      //               padding:
-                                      //                   EdgeInsets.symmetric(
-                                      //                     horizontal: 10.sp,
-                                      //                   ),
-                                      //               child: AspectRatio(
-                                      //                 aspectRatio: aspectRatio,
-                                      //                 child: CustomCacheImage(
-                                      //                   imageUrl:
-                                      //                       vrat.imagethumb ??
-                                      //                       '',
-                                      //                 ),
-                                      //               ),
-                                      //             );
-                                      //           } else {
-                                      //             return const Center(
-                                      //               child:
-                                      //                   CircularProgressIndicator(),
-                                      //             );
-                                      //           }
-                                      //         },
-                                      //       )
-                                      //     : const Center(
-                                      //         child: Text('No image available'),
-                                      //       ),
                                       Gap(10.h),
                                       Padding(
                                         padding: EdgeInsets.symmetric(

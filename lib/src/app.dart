@@ -3,6 +3,7 @@
 import 'package:bhakti_bhav/l10n/app_localizations.dart';
 import 'package:bhakti_bhav/src/core/router/routes.dart';
 import 'package:bhakti_bhav/src/presentation/core/utils/theme.dart';
+import 'package:bhakti_bhav/src/presentation/core/widget/persistent_audio_player.dart';
 import 'package:bhakti_bhav/src/service/binding/app_binding.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -26,7 +27,7 @@ class MyApp extends StatelessWidget {
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: ThemeMode.system,
-          locale:  const Locale('hi', 'IN'),
+          locale: const Locale('hi', 'IN'),
           fallbackLocale: const Locale('en', 'US'),
           initialBinding: AppBinding(),
           initialRoute: Routes.initial,
@@ -38,12 +39,24 @@ class MyApp extends StatelessWidget {
           // home: Obx(() => controller.isUserLoggedIn.value
           //     ? const AuthenticationDialog(alreadyAuthenticated: false)
           //     : const LoginScreen()),
+          // builder: (context, child) {
+          //   final mediaQueryData = MediaQuery.of(context);
+          //   final scale = mediaQueryData.textScaleFactor.clamp(1.0, 1.2);
+          //   return MediaQuery(
+          //     data: MediaQuery.of(context).copyWith(textScaleFactor: scale),
+          //     child: child!,
+          //   );
+          // },
           builder: (context, child) {
-            final mediaQueryData = MediaQuery.of(context);
-            final scale = mediaQueryData.textScaleFactor.clamp(1.0, 1.2);
-            return MediaQuery(
-              data: MediaQuery.of(context).copyWith(textScaleFactor: scale),
-              child: child!,
+            return Scaffold(
+              body: child,
+              bottomNavigationBar: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  PersistentAudioPlayer(), // ✅ Shows on ALL screens
+                  // Your existing bottom nav bar if any
+                ],
+              ),
             );
           },
           scrollBehavior: ScrollConfiguration.of(

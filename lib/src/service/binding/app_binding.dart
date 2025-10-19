@@ -1,4 +1,6 @@
 import 'package:bhakti_bhav/src/application/arti/arti_controller.dart';
+import 'package:bhakti_bhav/src/application/audio/audio_player_controller.dart';
+import 'package:bhakti_bhav/src/application/auth/auth_controller.dart';
 import 'package:bhakti_bhav/src/application/chalisa/chalisa_controller.dart';
 import 'package:bhakti_bhav/src/application/home/home_controller.dart';
 import 'package:bhakti_bhav/src/application/katha/katha_controller.dart';
@@ -19,6 +21,7 @@ class AppBinding extends Bindings {
 
     // API
     Get.put(ApiCalling(), permanent: true);
+    Get.put<AudioPlayerController>(AudioPlayerController(), permanent: true);
 
     // Repositories
     Get.put<AuthenticationRepository>(
@@ -30,11 +33,17 @@ class AppBinding extends Bindings {
       permanent: true,
     );
 
+    Get.put<AuthController>(
+      AuthController(Get.find<AuthenticationRepository>()),
+      permanent: true,
+    );
+
     // Controllers
     Get.put<HomeController>(
       HomeController(Get.find<HomeRepository>()),
       permanent: true,
     );
+
     Get.put<ChalisaController>(
       ChalisaController(Get.find<HomeRepository>()),
       permanent: true,
@@ -51,5 +60,7 @@ class AppBinding extends Bindings {
       KathaController(Get.find<HomeRepository>()),
       permanent: true,
     );
+
+    
   }
 }

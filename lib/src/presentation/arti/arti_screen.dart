@@ -51,122 +51,36 @@ class ArtiScreen extends StatelessWidget {
                           itemCount: artiList.length,
                           itemBuilder: (context, index) {
                             final arti = artiList[index];
-                            return CommonImageTextBox(
-                              onTap: () {
-                                Get.toNamed(
-                                  Routes.singleArti,
-                                  arguments: {'page': arti.id},
-                                );
-                              },
-                              imageUrl: arti.imageUrl ?? '',
-                              hindiTitle: arti.name?.hi ?? '',
-                              englishTitle: arti.name?.en ?? '',);
+                            debugPrint(
+                              'Arti model length: ${arti.accessType} ---- ${arti.id}',
+                            );
+                            final isPaidItem = arti.accessType == 'paid';
+                            return Stack(
+                              children: [
+                                CommonImageTextBox(
+                                  onTap: () {
+                                    if (isPaidItem) {
+                                      
+                                      Get.toNamed(Routes.subscriptionScreen);
+                                      return;
+                                    }
+
+                                    Get.toNamed(
+                                      Routes.singleArti,
+                                      arguments: {'page': arti.id??''},
+                                    );
+                                  },
+                                  imageUrl: arti.imageUrl ?? '',
+                                  hindiTitle: arti.name?.hi ?? '',
+                                  englishTitle: arti.name?.en ?? '',
+                                  isPaid: arti.accessType,
+                                ),
+                                // if (isPaidItem) CardBlurWidget(),
+                              ],
+                            );
                           },
                           separatorBuilder: (context, index) => Gap(20.sp),
                         );
-                        // Padding(
-                        //   padding: EdgeInsets.symmetric(
-                        //     horizontal: 20.sp,
-                        //     vertical: 30.sp,
-                        //   ),
-                        //   child: GridView.builder(
-                        //     gridDelegate:
-                        //         SliverGridDelegateWithFixedCrossAxisCount(
-                        //           crossAxisCount: 2,
-                        //           // childAspectRatio: 0.8,
-                        //           mainAxisExtent: 140.h,
-                        //           crossAxisSpacing: 20.sp,
-                        //           mainAxisSpacing: 20.sp,
-                        //         ),
-                        //     itemCount: chalisaList.length,
-                        //     shrinkWrap: true,
-                        //     itemBuilder: (context, index) {
-                        //       final arti = chalisaList[index];
-
-                        //       print(
-                        //         'this is the image --- ${arti.imagethumb} ----- ${arti.name?.en ?? ''}',
-                        //       );
-                        //       return InkWell(
-                        //         onTap: () {
-                        //           Get.toNamed(
-                        //             Routes.singleArti,
-                        //             arguments: {'page': arti.id ?? ''},
-                        //           );
-                        //         },
-                        //         child: Container(
-                        //           decoration: BoxDecoration(
-                        //             color: AppColor.white,
-                        //             borderRadius: BorderRadius.circular(20.r),
-                        //             border: Border.all(
-                        //               color: AppColor.mahroonColor,
-                        //               // width: 1.5.w,
-                        //             ),
-                        //             boxShadow: [
-                        //               BoxShadow(
-                        //                 color: AppColor.black.withOpacity(0.25),
-                        //                 blurRadius: 4.r,
-                        //                 offset: Offset(0, 2.h),
-                        //               ),
-                        //             ],
-                        //           ),
-                        //           child: Column(
-                        //             crossAxisAlignment:
-                        //                 CrossAxisAlignment.start,
-                        //             children: [
-                        //               Gap(15.h),
-                        //               Padding(
-                        //                 padding: EdgeInsets.symmetric(
-                        //                   horizontal: 50.sp,
-                        //                 ),
-                        //                 child: CustomCacheImage(
-                        //                   imageUrl: arti.imagethumb,
-                        //                   height: 60.h,
-                        //                   width: 75.w,
-                        //                   borderRadius: BorderRadius.zero,
-                        //                   color: AppColor.transparentColor,
-                        //                   // fit: BoxFit.cover,
-                        //                 ),
-                        //               ),
-                        //               Gap(10.h),
-                        //               Padding(
-                        //                 padding: EdgeInsets.symmetric(
-                        //                   horizontal: 10.sp,
-                        //                 ),
-                        //                 child: Center(
-                        //                   child: Text(
-                        //                     arti.name?.hi ?? '',
-                        //                     // textAlign: TextAlign.center,
-                        //                     style: TextStyle(
-                        //                       fontSize: 14.sp,
-                        //                       // fontWeight: FontWeight.bold,
-                        //                       color: AppColor.textColor,
-                        //                     ),
-                        //                   ),
-                        //                 ),
-                        //               ),
-                        //               Padding(
-                        //                 padding: EdgeInsets.symmetric(
-                        //                   horizontal: 10.sp,
-                        //                 ),
-                        //                 child: Center(
-                        //                   child: Text(
-                        //                     arti.name?.en ?? '',
-                        //                     // textAlign: TextAlign.center,
-                        //                     style: TextStyle(
-                        //                       fontSize: 12.sp,
-                        //                       // fontWeight: FontWeight.bold,
-                        //                       color: AppColor.textColor,
-                        //                     ),
-                        //                   ),
-                        //                 ),
-                        //               ),
-                        //             ],
-                        //           ),
-                        //         ),
-                        //       );
-                        //     },
-                        //   ),
-                        // );
                       }
                     },
                   ),

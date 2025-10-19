@@ -2,6 +2,7 @@
 
 import 'package:bhakti_bhav/src/application/home/home_controller.dart';
 import 'package:bhakti_bhav/src/core/router/routes.dart';
+import 'package:bhakti_bhav/src/presentation/core/widget/card_blur_widget.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/common_app_header.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/custom_cache_image.dart';
 import 'package:flutter/material.dart';
@@ -17,13 +18,13 @@ class WallpaperScreen extends StatefulWidget {
 }
 
 class _WallpaperScreenState extends State<WallpaperScreen> {
-  final List<String> categories = const [
-    'All',
-    'Shiva',
-    'Lakshmi',
-    'Hanuman',
-    'Ganesh',
-  ];
+  // final List<String> categories = const [
+  //   'All',
+  //   'Shiva',
+  //   'Lakshmi',
+  //   'Hanuman',
+  //   'Ganesh',
+  // ];
   String selectedCategory = 'All';
 
   @override
@@ -50,37 +51,66 @@ class _WallpaperScreenState extends State<WallpaperScreen> {
                 // Filter bar
                 SizedBox(
                   height: 36.h,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: categories.length,
-                    separatorBuilder: (_, __) => SizedBox(width: 8.w),
-                    itemBuilder: (context, index) {
-                      final cat = categories[index];
-                      final isSelected = cat == selectedCategory;
-                      return GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            selectedCategory = cat;
-                          });
-                        },
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 18.w,
-                            vertical: 8.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isSelected ? Colors.brown : Colors.white,
-                            borderRadius: BorderRadius.circular(18.r),
-                            border: Border.all(color: Colors.brown),
-                          ),
-                          child: Text(
-                            cat,
-                            style: TextStyle(
-                              color: isSelected ? Colors.white : Colors.brown,
-                              fontWeight: FontWeight.w600,
+                  child: FutureBuilder(
+                    future: homeController.fetchWallpaperCategoryData(),
+                    builder: (context, asyncSnapshot) {
+                      if (asyncSnapshot.connectionState ==
+                          ConnectionState.waiting) {
+                        return Center(child: CircularProgressIndicator());
+                      }
+                      if (asyncSnapshot.hasError) {
+                        return Center(
+                          child: Text('Error: ${asyncSnapshot.error}'),
+                        );
+                      }
+                      final categoriesData = asyncSnapshot.data?.data ?? [];
+                      final categories =
+                          ['All'] +
+                          (categoriesData
+                              .map((e) => e.name?.en ?? '')
+                              .toList());
+                      return ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: categories.length,
+                        separatorBuilder: (_, __) => SizedBox(width: 8.w),
+                        itemBuilder: (context, index) {
+                          final cat = categories[index];
+                          final isSelected = cat == selectedCategory;
+                          return GestureDetector(
+                            onTap: () {
+                              debugPrint(
+                                'Selected category: $cat ---- --- $selectedCategory',
+                              );
+                              setState(() {
+                                selectedCategory = cat;
+                              });
+
+                              debugPrint(
+                                'Selected category: $selectedCategory ----- $cat',
+                              );
+                            },
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 18.w,
+                                vertical: 8.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isSelected ? Colors.brown : Colors.white,
+                                borderRadius: BorderRadius.circular(18.r),
+                                border: Border.all(color: Colors.brown),
+                              ),
+                              child: Text(
+                                cat,
+                                style: TextStyle(
+                                  color: isSelected
+                                      ? Colors.white
+                                      : Colors.brown,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
+                          );
+                        },
                       );
                     },
                   ),
@@ -92,13 +122,13 @@ class _WallpaperScreenState extends State<WallpaperScreen> {
                         // homeController.fetchWallpaperData(),
                         selectedCategory == 'All'
                         ? homeController.fetchWallpaperData()
-                        : selectedCategory == 'Shiva'
+                        : selectedCategory == 'Shiv Ji'
                         ? homeController.fetchWallpaperDataByName('shiva')
                         : selectedCategory == 'Lakshmi'
                         ? homeController.fetchWallpaperDataByName('lakshmi')
                         : selectedCategory == 'Hanuman'
                         ? homeController.fetchWallpaperDataByName('hanuman')
-                        : selectedCategory == 'Ganesh'
+                        : selectedCategory == 'Ganesh Ji 101'
                         ? homeController.fetchWallpaperDataByName('ganesh')
                         : homeController.fetchWallpaperData(),
                     builder: (context, snapshot) {
@@ -123,6 +153,11 @@ class _WallpaperScreenState extends State<WallpaperScreen> {
                             children: [
                               InkWell(
                                 onTap: () {
+                                  if (item.imageUrl == null) return;
+                                  if (item.accessType != 'free') {
+                                    Get.toNamed(Routes.subscriptionScreen);
+                                    return;
+                                  }
                                   // Handle image tap
                                   debugPrint('Tapped on wallpaper ${item.id}');
                                   Get.toNamed(
@@ -214,6 +249,7 @@ class _WallpaperScreenState extends State<WallpaperScreen> {
                                   ),
                                 ),
                               ),
+                              if (item.accessType != 'free') CardBlurWidget(),
                             ],
                           );
                         },

@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -56,35 +58,43 @@ class CustomAppbar extends StatelessWidget {
               //     ),
               //   ),
               // ),
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: 5.sp),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      titleHindi ?? '',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: AppColor.mahroonColor,
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-
-                    Text(
-                      "(${titleEnglish ?? ''})",
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: AppColor.mahroonColor,
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
+              Text(
+                title ?? '',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppColor.textColor,
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
+              // Padding(
+              //   padding: EdgeInsets.symmetric(vertical: 5.sp),
+              //   child: Column(
+              //     crossAxisAlignment: CrossAxisAlignment.start,
+              //     children: [
+              //       Text(
+              //         titleHindi ?? '',
+              //         maxLines: 1,
+              //         overflow: TextOverflow.ellipsis,
+              //         style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              //           color: AppColor.mahroonColor,
+              //           fontSize: 16.sp,
+              //           fontWeight: FontWeight.w500,
+              //         ),
+              //       ),
+
+              //       Text(
+              //         "(${titleEnglish ?? ''})",
+              //         maxLines: 1,
+              //         overflow: TextOverflow.ellipsis,
+              //         style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              //           color: AppColor.mahroonColor,
+              //           fontSize: 14.sp,
+              //           fontWeight: FontWeight.w500,
+              //         ),
+              //       ),
+              //     ],
+              //   ),
+              // ),
               const Spacer(),
               calledFrom == 'mantra'
                   ? const SizedBox()
@@ -114,15 +124,15 @@ class CustomAppbar extends StatelessWidget {
                     border: Border(
                       bottom: BorderSide(
                         color: AppColor.boxBorderColor,
-                        width: 2.h,
+                        // width: 2.h,
                       ),
                       left: BorderSide(
                         color: AppColor.boxBorderColor,
-                        width: 2.h,
+                        // width: 2.h,
                       ),
                       right: BorderSide(
                         color: AppColor.boxBorderColor,
-                        width: 2.h,
+                        // width: 2.h,
                       ),
                     ),
                   ),
@@ -131,15 +141,49 @@ class CustomAppbar extends StatelessWidget {
                       horizontal: 18.sp,
                       vertical: 5.sp,
                     ),
-                    child: Text(
-                      title ?? '',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColor.textColor,
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w400,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Text(
+                          titleHindi ?? '',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                color: AppColor.mahroonColor,
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w500,
+                              ),
+                        ),
+
+                        Text(
+                          "(${titleEnglish ?? ''})",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                color: AppColor.mahroonColor,
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w500,
+                              ),
+                        ),
+                      ],
                     ),
                   ),
+                  // Padding(
+                  //   padding: EdgeInsets.symmetric(
+                  //     horizontal: 18.sp,
+                  //     vertical: 5.sp,
+                  //   ),
+                  //   child: Text(
+                  //     title ?? '',
+                  //     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  //       color: AppColor.textColor,
+                  //       fontSize: 16.sp,
+                  //       fontWeight: FontWeight.w400,
+                  //     ),
+                  //   ),
+                  // ),
                 ),
               )
             : const SizedBox(),

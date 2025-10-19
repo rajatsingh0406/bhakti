@@ -1,3 +1,4 @@
+import 'package:bhakti_bhav/src/application/audio/audio_player_controller.dart';
 import 'package:bhakti_bhav/src/application/home/home_controller.dart';
 import 'package:bhakti_bhav/src/application/katha/katha_controller.dart';
 import 'package:bhakti_bhav/src/core/router/routes.dart';
@@ -13,6 +14,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
 
 class VratDetailScreen extends StatelessWidget {
   const VratDetailScreen({super.key, required this.kathaId});
@@ -22,6 +24,8 @@ class VratDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final HomeController homeController = Get.find<HomeController>();
     final KathaController kathaController = Get.find<KathaController>();
+    final AudioPlayerController audioController =
+        Get.find<AudioPlayerController>();
     String formatDateTime(String isoTime) {
       DateTime dateTime = DateTime.parse(isoTime).toLocal();
       return DateFormat("hh:mm a dd-MM-yyyy").format(dateTime);
@@ -66,7 +70,7 @@ class VratDetailScreen extends StatelessWidget {
                           CustomAppbar(
                             titleHindi: vrat?.name?.hi,
                             titleEnglish: vrat?.name?.en,
-                            title: 'कथा (Katha)',
+                            title: 'व्रत कथा (Vrat Katha)',
                             isHindi: isHindi,
                             onToggleLanguage: () {
                               kathaController.toggleLanguage();
@@ -99,10 +103,10 @@ class VratDetailScreen extends StatelessWidget {
                               ),
                               padding: EdgeInsets.symmetric(
                                 vertical: 15.sp,
-                                horizontal: 30.sp,
+                                horizontal: 20.sp,
                               ),
                               child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                // crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     isHindi
@@ -139,15 +143,40 @@ class VratDetailScreen extends StatelessWidget {
                             ),
                           ),
                           CommonTwoButtonWidget(
-                            firstText: isHindi ? 'शेयर करें' : 'Share Karen',
-                            secondText: isHindi ? 'कथा सुनें' : 'Katha Sunen',
-                            onFirstTap: () {
+                            firstText: isHindi ? 'शेयर करें' : 'Share',
+                            secondText: isHindi ? 'कथा सुनें' : 'Listen',
+                            audioUrl: vrat?.audioUrl ?? '',
+                            // onFirstTap: () {
+                            //   debugPrint('this is the share icon tap');
+                            // },
+                              onFirstTap: () {
                               debugPrint('this is the share icon tap');
+                              debugPrint(
+                                'this is the share icon tap ------- ${vrat?.id}',
+                              );
+
+                              final url =
+                                  'https://bhaktibhav.app/chalisa/${vrat?.id}';
+                              Share.share(
+                                'Explore this chalisa with Bhakti Bhav 🏛️ $url',
+                              );
                             },
+                            
                             onSecondTap: () {
                               debugPrint(
                                 'this is the katha icon tap --- ${vrat?.audioUrl} --- ${vrat?.mantra?.hi}',
                               );
+                              if (vrat?.audioUrl != null) {
+                                final track = audioController.setTrack(
+                                  id: '${vrat?.id}',
+                                  title: vrat?.name?.hi ?? 'मंत्र',
+                                  thumbnail: vrat?.imageUrl ?? '',
+                                  audioUrl: vrat?.audioUrl ?? '',
+                                  gif: '',
+                                  liked: false,
+                                );
+                                audioController.play(track);
+                              }
                             },
                           ),
                           Center(
@@ -293,7 +322,7 @@ class VratDetailScreen extends StatelessWidget {
                                     ),
                                     Gap(5.sp),
                                     Text(
-                                      isHindi ? 'आरती' : 'Arti',
+                                      isHindi ? 'आरती' : 'Aarti',
                                       style: Theme.of(context)
                                           .textTheme
                                           .bodyMedium

@@ -1,5 +1,5 @@
-import 'package:bhakti_bhav/src/application/home/home_controller.dart';
-import 'package:bhakti_bhav/src/core/router/routes.dart';
+import 'dart:async';
+import 'package:bhakti_bhav/src/application/auth/auth_controller.dart';
 import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -17,6 +17,8 @@ class OtpScreen extends StatefulWidget {
 class _OtpScreenState extends State<OtpScreen> {
   int secondsRemaining = 20;
   bool enableResend = false;
+  Timer? _timer; // ✅ Add timer variable to track it
+  final pinController = TextEditingController();
 
   @override
   void initState() {
@@ -25,25 +27,34 @@ class _OtpScreenState extends State<OtpScreen> {
   }
 
   void startTimer() {
-    Future.delayed(const Duration(seconds: 1), () {
-      if (secondsRemaining > 0) {
-        setState(() {
-          secondsRemaining--;
-        });
-        startTimer();
-      } else {
-        setState(() {
-          enableResend = true;
-        });
+    secondsRemaining = 20; // Reset counter
+    enableResend = false;
+
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
       }
+
+      setState(() {
+        if (secondsRemaining > 0) {
+          secondsRemaining--;
+        } else {
+          enableResend = true;
+          timer.cancel(); // ✅ Cancel timer when done
+        }
+      });
     });
   }
 
-  final pinController = TextEditingController();
-
   @override
   Widget build(BuildContext context) {
-    final HomeController homeController = Get.find<HomeController>();
+    final AuthController authController = Get.find<AuthController>();
+
+    // Get arguments passed from previous screen
+    final args = Get.arguments as Map<String, dynamic>? ?? {};
+    final phoneNumber = args['phoneNumber'] ?? '';
+
     return Container(
       width: MediaQuery.of(context).size.width,
       height: MediaQuery.of(context).size.height,
@@ -68,8 +79,7 @@ class _OtpScreenState extends State<OtpScreen> {
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment:
-                          MainAxisAlignment.center, // vertical center
+                      mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Gap(250.h),
@@ -79,7 +89,6 @@ class _OtpScreenState extends State<OtpScreen> {
                           height: 150.h,
                         ),
                         Gap(50.h),
-
                         Container(
                           width: double.infinity,
                           padding: EdgeInsets.symmetric(
@@ -88,13 +97,17 @@ class _OtpScreenState extends State<OtpScreen> {
                           ),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12.r),
-                            color: AppColor.lightOrange.withOpacity(0.5),
+                            color: AppColor.lightOrange.withOpacity(0.6),
+                            border: Border.all(
+                              color: AppColor.borderColor,
+                              width: 0.2.sp,
+                            ),
                             boxShadow: [
                               BoxShadow(
-                                color: AppColor.white.withOpacity(0.6),
-                                spreadRadius: 2,
-                                blurRadius: 5,
-                                offset: const Offset(0, 3),
+                                color: Colors.black.withOpacity(0.05),
+                                spreadRadius: 0,
+                                blurRadius: 20,
+                                offset: const Offset(0, 4),
                               ),
                             ],
                           ),
@@ -110,7 +123,7 @@ class _OtpScreenState extends State<OtpScreen> {
                                     ),
                               ),
                               Text(
-                                'We\'ve sent a code 9999999999',
+                                'We\'ve sent a code to +91 $phoneNumber', // Show phone number
                                 style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(
                                       color: AppColor.textColor,
@@ -118,7 +131,7 @@ class _OtpScreenState extends State<OtpScreen> {
                                       fontSize: 12.sp,
                                     ),
                               ),
-                              // Gap(10.h),
+                              Gap(20.h),
                               Pinput(
                                 controller: pinController,
                                 length: 4,
@@ -140,34 +153,42 @@ class _OtpScreenState extends State<OtpScreen> {
                                 ),
                               ),
                               Gap(10.h),
+                              // Resend OTP section
                               Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  GestureDetector(
-                                    onTap: enableResend
-                                        ? () {
-                                            setState(() {
-                                              secondsRemaining = 20;
-                                              enableResend = false;
-                                              startTimer();
-                                            });
-                                          }
-                                        : null,
-                                    child: Text(
-                                      "Resend OTP",
-                                      style: TextStyle(
-                                        color: enableResend
-                                            ? Colors.red
-                                            : Colors.grey,
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                                  Text(
+                                    "Didn't receive the code? ",
+                                    style: TextStyle(
+                                      color: AppColor.textColor,
+                                      fontSize: 12.sp,
                                     ),
                                   ),
-                                  Text(
-                                    "${secondsRemaining}s",
-                                    style: const TextStyle(color: Colors.red),
-                                  ),
+                                  if (enableResend)
+                                    InkWell(
+                                      onTap: () {
+                                        // Resend OTP
+                                        authController.generateOtp(phoneNumber);
+                                        startTimer(); // Restart timer
+                                      },
+                                      child: Text(
+                                        'Resend OTP',
+                                        style: TextStyle(
+                                          color: AppColor.mahroonColor,
+                                          fontSize: 12.sp,
+                                          fontWeight: FontWeight.bold,
+                                          decoration: TextDecoration.underline,
+                                        ),
+                                      ),
+                                    )
+                                  else
+                                    Text(
+                                      'Resend in ${secondsRemaining}s',
+                                      style: TextStyle(
+                                        color: AppColor.grey,
+                                        fontSize: 12.sp,
+                                      ),
+                                    ),
                                 ],
                               ),
                               Gap(20.h),
@@ -175,19 +196,20 @@ class _OtpScreenState extends State<OtpScreen> {
                                 width: double.infinity,
                                 height: 45.h,
                                 child: ElevatedButton(
-                                  onPressed: () {
-                                    if (pinController.text.isNotEmpty) {
-                                      homeController.setLoggedIn(true);
-
-                                      Get.toNamed(Routes.subscriptionScreen);
+                                  onPressed: () async {
+                                    if (pinController.text.isNotEmpty &&
+                                        pinController.text.length == 4) {
+                                      // Verify OTP
+                                      await authController.verifyOtp(pinController.text);
                                     } else {
                                       ScaffoldMessenger.of(
                                         context,
                                       ).showSnackBar(
-                                        SnackBar(
+                                        const SnackBar(
                                           content: Text(
-                                            'Please enter otp number',
+                                            'Please enter valid 4-digit OTP',
                                           ),
+                                          backgroundColor: Colors.red,
                                         ),
                                       );
                                     }
@@ -199,7 +221,7 @@ class _OtpScreenState extends State<OtpScreen> {
                                     ),
                                   ),
                                   child: Text(
-                                    'Send Otp',
+                                    'Verify OTP',
                                     style: TextStyle(
                                       color: AppColor.white,
                                       fontSize: 16.sp,
@@ -225,6 +247,8 @@ class _OtpScreenState extends State<OtpScreen> {
 
   @override
   void dispose() {
+    _timer?.cancel();
+    pinController.dispose();
     super.dispose();
   }
 }

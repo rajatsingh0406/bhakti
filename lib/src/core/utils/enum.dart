@@ -1,6 +1,6 @@
 enum LogMode { debug, live }
 
-enum ApiTypes { get, post, patch, delete }
+enum ApiTypes { get, post, patch, delete , put}
 
 enum CustomException {
   serverError,

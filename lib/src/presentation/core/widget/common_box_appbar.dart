@@ -41,36 +41,44 @@ class CustomBoxAppHeader extends StatelessWidget {
                       ),
                     )
                   : const SizedBox(),
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 5.sp),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        titleHindi ?? '',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: AppColor.mahroonColor,
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      Text(
-                        "(${titleEnglish ?? ''})",
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: AppColor.mahroonColor,
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
+              Text(
+                subtitle ?? '',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppColor.textColor,
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
+              // Expanded(
+              //   child: Padding(
+              //     padding: EdgeInsets.symmetric(vertical: 5.sp),
+              //     child: Column(
+              //       crossAxisAlignment: CrossAxisAlignment.start,
+              //       children: [
+              //         Text(
+              //           titleHindi ?? '',
+              //           maxLines: 1,
+              //           overflow: TextOverflow.ellipsis,
+              //           style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              //             color: AppColor.mahroonColor,
+              //             fontSize: 16.sp,
+              //             fontWeight: FontWeight.w500,
+              //           ),
+              //         ),
+              //         Text(
+              //           "(${titleEnglish ?? ''})",
+              //           maxLines: 1,
+              //           overflow: TextOverflow.ellipsis,
+              //           style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              //             color: AppColor.mahroonColor,
+              //             fontSize: 14.sp,
+              //             fontWeight: FontWeight.w500,
+              //           ),
+              //         ),
+              //       ],
+              //     ),
+              //   ),
+              // ),
               // const Spacer(),
               // Text(
               //   AppLocalizations.of(context)!.appTitle,
@@ -98,15 +106,15 @@ class CustomBoxAppHeader extends StatelessWidget {
                     border: Border(
                       bottom: BorderSide(
                         color: AppColor.boxBorderColor,
-                        width: 2.h,
+                        // width: 2.h,
                       ),
                       left: BorderSide(
                         color: AppColor.boxBorderColor,
-                        width: 2.h,
+                        // width: 2.h,
                       ),
                       right: BorderSide(
                         color: AppColor.boxBorderColor,
-                        width: 2.h,
+                        // width: 2.h,
                       ),
                     ),
                   ),
@@ -115,14 +123,41 @@ class CustomBoxAppHeader extends StatelessWidget {
                       horizontal: 18.sp,
                       vertical: 5.sp,
                     ),
-                    child: Text(
-                      subtitle ?? '',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColor.textColor,
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w400,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Text(
+                          titleHindi ?? '',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                color: AppColor.mahroonColor,
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w500,
+                              ),
+                        ),
+                        Text(
+                          "(${titleEnglish ?? ''})",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                color: AppColor.mahroonColor,
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w500,
+                              ),
+                        ),
+                      ],
                     ),
+                    // Text(
+                    //   subtitle ?? '',
+                    //   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    //     color: AppColor.textColor,
+                    //     fontSize: 16.sp,
+                    //     fontWeight: FontWeight.w400,
+                    //   ),
+                    // ),
                   ),
                 ),
               )

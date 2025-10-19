@@ -4,6 +4,7 @@ import 'package:bhakti_bhav/src/application/home/home_controller.dart';
 import 'package:bhakti_bhav/src/core/router/routes.dart';
 import 'package:bhakti_bhav/src/data/model/chalisa/chalisa_model..dart';
 import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
+import 'package:bhakti_bhav/src/presentation/core/widget/card_blur_widget.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/common_app_header.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/custom_cache_image.dart';
 import 'package:flutter/material.dart';
@@ -66,95 +67,109 @@ class ChalisaScreen extends StatelessWidget {
                             itemBuilder: (context, index) {
                               final chalisa = chalisaList[index];
                               return InkWell(
-                                onTap: () {
+                                onTap: chalisa.accessType == 'free' ? () {
                                   Get.toNamed(
                                     Routes.chalisaDetail,
                                     arguments: {'page': chalisa.id ?? ''},
                                   );
+                                } : () {
+                                  
+                                  Get.toNamed(Routes.subscriptionScreen);
                                 },
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    color: AppColor.white,
-                                    borderRadius: BorderRadius.circular(20.r),
-                                    border: Border.all(
-                                      color: AppColor.mahroonColor,
-                                      // width: 1.5.w,
+                                child: Stack(
+                                  children: [
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        color: AppColor.white,
+                                        borderRadius: BorderRadius.circular(
+                                          20.r,
+                                        ),
+                                        border: Border.all(
+                                          color: AppColor.mahroonColor,
+                                          // width: 1.5.w,
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: AppColor.black.withOpacity(
+                                              0.25,
+                                            ),
+                                            blurRadius: 4.r,
+                                            offset: Offset(0, 2.h),
+                                          ),
+                                        ],
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Gap(15.h),
+                                          Padding(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 10.sp,
+                                            ),
+                                            child: AspectRatio(
+                                              aspectRatio: 1.sp,
+                                              child: CustomCacheImage(
+                                                borderRadius: BorderRadius.zero,
+                                                imageUrl:
+                                                    chalisa.imagethumb ?? '',
+                                                fit: BoxFit
+                                                    .cover, // use contain to avoid crop
+                                              ),
+                                            ),
+                                          ),
+                                          // Padding(
+                                          //   padding: EdgeInsets.symmetric(
+                                          //     horizontal: 50.sp,
+                                          //   ),
+                                          //   child: CustomCacheImage(
+                                          //     imageUrl: chalisa.imagethumb,
+                                          //     height: 60.h,
+                                          //     width: 75.w,
+                                          //     borderRadius: BorderRadius.zero,
+                                          //     color: AppColor.transparentColor,
+                                          //     // fit: BoxFit.cover,
+                                          //   ),
+                                          // ),
+                                          Gap(10.h),
+                                          Padding(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 10.sp,
+                                            ),
+                                            child: Center(
+                                              child: Text(
+                                                chalisa.name?.hi ?? '',
+                                                // textAlign: TextAlign.center,
+                                                style: TextStyle(
+                                                  fontSize: 14.sp,
+                                                  // fontWeight: FontWeight.bold,
+                                                  color: AppColor.textColor,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          Padding(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 10.sp,
+                                            ),
+                                            child: Center(
+                                              child: Text(
+                                                chalisa.name?.en ?? '',
+                                                // textAlign: TextAlign.center,
+                                                style: TextStyle(
+                                                  fontSize: 12.sp,
+                                                  // fontWeight: FontWeight.bold,
+                                                  color: AppColor.textColor,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: AppColor.black.withOpacity(0.25),
-                                        blurRadius: 4.r,
-                                        offset: Offset(0, 2.h),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Gap(15.h),
-                                      Padding(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 10.sp,
-                                        ),
-                                        child: AspectRatio(
-                                          aspectRatio: 1.sp,
-                                          child: CustomCacheImage(
-                                            borderRadius: BorderRadius.zero,
-                                            imageUrl: chalisa.imagethumb ?? '',
-                                            fit: BoxFit
-                                                .cover, // use contain to avoid crop
-                                          ),
-                                        ),
-                                      ),
-                                      // Padding(
-                                      //   padding: EdgeInsets.symmetric(
-                                      //     horizontal: 50.sp,
-                                      //   ),
-                                      //   child: CustomCacheImage(
-                                      //     imageUrl: chalisa.imagethumb,
-                                      //     height: 60.h,
-                                      //     width: 75.w,
-                                      //     borderRadius: BorderRadius.zero,
-                                      //     color: AppColor.transparentColor,
-                                      //     // fit: BoxFit.cover,
-                                      //   ),
-                                      // ),
-                                      Gap(10.h),
-                                      Padding(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 10.sp,
-                                        ),
-                                        child: Center(
-                                          child: Text(
-                                            chalisa.name?.hi ?? '',
-                                            // textAlign: TextAlign.center,
-                                            style: TextStyle(
-                                              fontSize: 14.sp,
-                                              // fontWeight: FontWeight.bold,
-                                              color: AppColor.textColor,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      Padding(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 10.sp,
-                                        ),
-                                        child: Center(
-                                          child: Text(
-                                            chalisa.name?.en ?? '',
-                                            // textAlign: TextAlign.center,
-                                            style: TextStyle(
-                                              fontSize: 12.sp,
-                                              // fontWeight: FontWeight.bold,
-                                              color: AppColor.textColor,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                    if (chalisa.accessType != 'free')
+                                      CardBlurWidget(),
+                                  ],
                                 ),
                               );
                             },

@@ -1,5 +1,5 @@
 // ignore_for_file: deprecated_member_use
-import 'package:bhakti_bhav/src/core/router/routes.dart';
+import 'package:bhakti_bhav/src/application/auth/auth_controller.dart';
 import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -19,28 +19,31 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: MediaQuery.of(context).size.width,
-      height: MediaQuery.of(context).size.height,
-      decoration: const BoxDecoration(
-        image: DecorationImage(
-          image: AssetImage('assets/newImages/splash_bg.png'),
-          fit: BoxFit.cover,
+    final AuthController authController = Get.find<AuthController>();
+    return Scaffold(
+      body: Container(
+        width: MediaQuery.of(context).size.width,
+        height: MediaQuery.of(context).size.height,
+        decoration: const BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage('assets/newImages/splash_bg.png'),
+            fit: BoxFit.cover,
+          ),
         ),
-      ),
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: LayoutBuilder(
+        child: LayoutBuilder(
           builder: (context, constraints) {
             return SingleChildScrollView(
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: Center(
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 24.w,
+                      vertical: 24.h,
+                    ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center, // vertical center
+                      mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Gap(250.h),
@@ -58,13 +61,17 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12.r),
-                            color: AppColor.lightOrange.withOpacity(0.5),
+                            color: AppColor.lightOrange.withOpacity(0.6),
+                            border: Border.all(
+                              color: AppColor.borderColor,
+                              width: 0.2.sp,
+                            ),
                             boxShadow: [
                               BoxShadow(
-                                color: AppColor.lightOrange.withOpacity(0.6),
-                                spreadRadius: 2,
-                                blurRadius: 5,
-                                offset: const Offset(0, 3),
+                                color: Colors.black.withOpacity(0.05),
+                                spreadRadius: 0,
+                                blurRadius: 20,
+                                offset: const Offset(0, 4),
                               ),
                             ],
                           ),
@@ -73,14 +80,16 @@ class _LoginScreenState extends State<LoginScreen> {
                             children: [
                               Text(
                                 'Sign In',
-                                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                style: Theme.of(context).textTheme.headlineSmall
+                                    ?.copyWith(
                                       color: AppColor.textColor,
                                       fontWeight: FontWeight.bold,
                                     ),
                               ),
                               Text(
                                 'Enter your Phone Number',
-                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(
                                       color: AppColor.textColor,
                                       fontWeight: FontWeight.w600,
                                       fontSize: 16.sp,
@@ -88,25 +97,57 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                               Gap(10.h),
                               SizedBox(
-                                height: 45.h,
+                                height: 50.h,
                                 child: TextFormField(
                                   controller: phoneController,
                                   keyboardType: TextInputType.phone,
                                   decoration: InputDecoration(
-                                    hintText: '+91 Enter Phone Number',
+                                    hintText: 'Enter Phone Number',
+                                    prefixText: '+91 ',
+                                    prefixStyle: TextStyle(
+                                      color: AppColor.black,
+                                      fontSize: 14.sp,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+
                                     hintStyle: TextStyle(
-                                      color: AppColor.textColor.withOpacity(0.6),
+                                      color: AppColor.textColor.withOpacity(
+                                        0.6,
+                                      ),
                                       fontSize: 14.sp,
                                     ),
+                                    counterText: '',
                                     enabledBorder: OutlineInputBorder(
-                                      borderSide: BorderSide(color: AppColor.textColor),
+                                      borderSide: BorderSide(
+                                        color: AppColor.textColor,
+                                      ),
                                       borderRadius: BorderRadius.circular(10.r),
                                     ),
                                     focusedBorder: OutlineInputBorder(
-                                      borderSide: BorderSide(color: AppColor.textColor),
+                                      borderSide: BorderSide(
+                                        color: AppColor.textColor,
+                                      ),
                                       borderRadius: BorderRadius.circular(10.r),
                                     ),
                                   ),
+                                  maxLength: 10,
+                                  onChanged: (value) {
+                                    String digitsOnly = value.replaceAll(
+                                      RegExp(r'[^0-9]'),
+                                      '',
+                                    );
+                                    if (digitsOnly.length <= 10) {
+                                      if (digitsOnly != value) {
+                                        phoneController
+                                            .value = TextEditingValue(
+                                          text: digitsOnly,
+                                          selection: TextSelection.collapsed(
+                                            offset: digitsOnly.length,
+                                          ),
+                                        );
+                                      }
+                                    }
+                                  },
                                 ),
                               ),
                               Gap(10.h),
@@ -115,15 +156,76 @@ class _LoginScreenState extends State<LoginScreen> {
                                 height: 45.h,
                                 child: ElevatedButton(
                                   onPressed: () {
-                                    if (phoneController.text.isNotEmpty) {
-                                      Get.toNamed(Routes.otp);
-                                    } else {
-                                      ScaffoldMessenger.of(context).showSnackBar(
+                                    final phoneNumber = phoneController.text
+                                        .trim();
+
+                                    // ✅ Comprehensive validation
+                                    if (phoneNumber.isEmpty) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
                                         const SnackBar(
-                                          content: Text('Please enter phone number'),
+                                          content: Text(
+                                            'Please enter phone number',
+                                          ),
+                                          backgroundColor: Colors.red,
                                         ),
                                       );
+                                      return;
                                     }
+
+                                    if (phoneNumber.length != 10) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        const SnackBar(
+                                          content: Text(
+                                            'Phone number must be exactly 10 digits',
+                                          ),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                      return;
+                                    }
+
+                                    if (!RegExp(
+                                      r'^[0-9]+$',
+                                    ).hasMatch(phoneNumber)) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        const SnackBar(
+                                          content: Text(
+                                            'Phone number can only contain digits',
+                                          ),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                      return;
+                                    }
+
+                                    // ✅ Validate Indian mobile number format (starts with 6-9)
+                                    if (!phoneNumber.startsWith(
+                                      RegExp(r'[6-9]'),
+                                    )) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        const SnackBar(
+                                          content: Text(
+                                            'Please enter a valid Indian mobile number',
+                                          ),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                      return;
+                                    }
+
+                                    // ✅ Send only the 10-digit number (no +91)
+                                    debugPrint(
+                                      'Sending phone number: $phoneNumber',
+                                    ); // For debugging
+                                    authController.generateOtp(phoneNumber);
                                   },
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColor.mahroonColor,

@@ -9,6 +9,7 @@ import 'package:bhakti_bhav/src/data/model/home/single_rasifal_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/single_wallpaper_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/thought_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/vrat_model.dart';
+import 'package:bhakti_bhav/src/data/model/home/wallpaper_category_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/wallpaper_model.dart';
 import 'package:bhakti_bhav/src/data/model/katha/katha_category_model.dart';
 import 'package:bhakti_bhav/src/data/model/katha/katha_model.dart';
@@ -16,6 +17,8 @@ import 'package:bhakti_bhav/src/data/model/katha/single_katha_model.dart';
 import 'package:bhakti_bhav/src/data/model/mantra/mantra_model.dart';
 import 'package:bhakti_bhav/src/data/model/mantra/single_mantra_model.dart';
 import 'package:bhakti_bhav/src/data/model/panchang/daily_panchang_model.dart';
+import 'package:bhakti_bhav/src/data/model/puja/puja_model.dart';
+import 'package:bhakti_bhav/src/data/model/puja/single_puja_model.dart';
 import 'package:bhakti_bhav/src/domain/repository/home/home_repository.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -34,6 +37,27 @@ class HomeController extends GetxController {
   void changeCategory(String category) {
     selectedCategory.value = category;
     _loadWallpapers(); // 👈 reload whenever category changes
+  }
+
+  void updateWallpaperCategory(String category) {
+    selectedCategory.value = category;
+  }
+
+  Future<WallpaperModel?> getWallpapersByCategory() async {
+    switch (selectedCategory.value) {
+      case 'All':
+        return await fetchWallpaperData();
+      case 'Shiv Ji':
+        return await fetchWallpaperDataByName('shiva');
+      case 'Lakshmi':
+        return await fetchWallpaperDataByName('lakshmi');
+      case 'Hanuman':
+        return await fetchWallpaperDataByName('hanuman');
+      case 'Ganesh Ji 101':
+        return await fetchWallpaperDataByName('ganesh');
+      default:
+        return await fetchWallpaperData();
+    }
   }
 
   @override
@@ -91,6 +115,10 @@ class HomeController extends GetxController {
 
   Future<WallpaperModel?> fetchWallpaperData() {
     return _homeRepository.fetchWallpaperData();
+  }
+
+  Future<WallpaperCategoryModel?> fetchWallpaperCategoryData() {
+    return _homeRepository.fetchWallpaperCategoryData();
   }
 
   Future<WallpaperModel?> fetchWallpaperDataByName(String name) {
@@ -209,5 +237,12 @@ class HomeController extends GetxController {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('isSubscribed', value);
     isSubscribed.value = value;
+  }
+
+  Future<List<PujaModel>?> fetchPujaData() {
+    return _homeRepository.fetchPujaData();
+  }
+  Future<SinglePujaModel?> fetchSinglePujaData(String pujaId) {
+    return _homeRepository.fetchSinglePujaData(pujaId);
   }
 }

@@ -17,6 +17,7 @@ import 'package:bhakti_bhav/src/data/model/home/single_rasifal_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/single_wallpaper_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/thought_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/vrat_model.dart';
+import 'package:bhakti_bhav/src/data/model/home/wallpaper_category_model.dart';
 import 'package:bhakti_bhav/src/data/model/home/wallpaper_model.dart';
 import 'package:bhakti_bhav/src/data/model/katha/katha_category_model.dart';
 import 'package:bhakti_bhav/src/data/model/katha/katha_model.dart';
@@ -24,6 +25,8 @@ import 'package:bhakti_bhav/src/data/model/katha/single_katha_model.dart';
 import 'package:bhakti_bhav/src/data/model/mantra/mantra_model.dart';
 import 'package:bhakti_bhav/src/data/model/mantra/single_mantra_model.dart';
 import 'package:bhakti_bhav/src/data/model/panchang/daily_panchang_model.dart';
+import 'package:bhakti_bhav/src/data/model/puja/puja_model.dart';
+import 'package:bhakti_bhav/src/data/model/puja/single_puja_model.dart';
 import 'package:bhakti_bhav/src/domain/repository/home/home_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -181,6 +184,30 @@ class HomeRepositoryImpl implements HomeRepository {
         Logger.log('Wallpaper Data: $json');
 
         return WallpaperModel.fromJson(json);
+      } else {
+        debugPrint("Failed to fetch wallpaper data: ${response.statusCode}");
+        return null;
+      }
+    } catch (e, stack) {
+      debugPrint("Error fetching wallpaper data: $e");
+      debugPrint("$stack");
+      return null;
+    }
+  }
+
+  @override
+  Future<WallpaperCategoryModel?> fetchWallpaperCategoryData() async {
+    try {
+      final response = await _api.callApi(
+        apiTypes: ApiTypes.get,
+        url: AppConstant.wallpaperCategory,
+      );
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> json = response.response?.data ?? {};
+        Logger.log('Wallpaper Data: $json');
+
+        return WallpaperCategoryModel.fromJson(json);
       } else {
         debugPrint("Failed to fetch wallpaper data: ${response.statusCode}");
         return null;
@@ -502,7 +529,6 @@ class HomeRepositoryImpl implements HomeRepository {
       );
 
       if (response.statusCode == 200) {
-        // -     final Map<String, dynamic> json = response.response?.data ?? {};
         final dynamic responseData = response.response?.data;
         Logger.log('Rasifal Data: $responseData');
 
@@ -516,7 +542,6 @@ class HomeRepositoryImpl implements HomeRepository {
           debugPrint("Unexpected response format: ${responseData.runtimeType}");
           return null;
         }
-
         return SingleRasifalModel.fromJson(json);
       } else {
         debugPrint("Failed to fetch rasifal data: ${response.statusCode}");
@@ -575,26 +600,49 @@ class HomeRepositoryImpl implements HomeRepository {
     }
   }
 
-  // Future<DailyPanchangModel> fetchDailyPanchangData() async {
-  //   try {
-  //     final response = await _api.callApi(
-  //       apiTypes: ApiTypes.get,
-  //       url: AppConstant.dailyPanchang,
-  //     );
-  //     if (response.statusCode == 200) {
-  //       final Map<String, dynamic> json = response.response?.data ?? {};
-  //       final data = json['data'];
-  //       Logger.log('Daily Panchang Data: $data');
-  //       return DailyPanchangModel.fromJson(data);
-  //     } else {
-  //       debugPrint(
-  //         "Failed to fetch Daily Panchang Data: ${response.statusCode}",
-  //       );
-  //       return DailyPanchangModel();
-  //     }
-  //   } catch (e) {
-  //     debugPrint("Error fetching Daily Panchang Data: $e");
-  //     return DailyPanchangModel();
-  //   }
-  // }
+  @override
+  Future<List<PujaModel>?> fetchPujaData() async {
+    try {
+      final response = await _api.callApi(
+        apiTypes: ApiTypes.get,
+        url: AppConstant.puja,
+      );
+
+      if (response.statusCode == 200) {
+        final List<dynamic> jsonList = response.response?.data ?? [];
+        Logger.log('Chalisa Data: $jsonList');
+
+        return jsonList.map((json) => PujaModel.fromJson(json)).toList();
+      } else {
+        debugPrint("Failed to fetch puja data: ${response.statusCode}");
+        return null;
+      }
+    } catch (e) {
+      debugPrint("Error fetching pujal data: $e");
+      return null;
+    }
+  }
+
+   @override
+  Future<SinglePujaModel?> fetchSinglePujaData(String pujaId) async {
+    try {
+      final response = await _api.callApi(
+        apiTypes: ApiTypes.get,
+        url: '${AppConstant.puja}$pujaId',
+      );
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> json = response.response?.data ?? {};
+        Logger.log('Puja Data: $json');
+
+        return SinglePujaModel.fromJson(json);
+      } else {
+        debugPrint("Failed to fetch puja data: ${response.statusCode}");
+        return null;
+      }
+    } catch (e) {
+      debugPrint("Error fetching puja data: $e");
+      return null;
+    }
+  }
 }

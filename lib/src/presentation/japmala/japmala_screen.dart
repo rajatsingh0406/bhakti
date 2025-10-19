@@ -3,10 +3,8 @@
 import 'package:bhakti_bhav/src/application/home/home_controller.dart';
 import 'package:bhakti_bhav/src/core/router/routes.dart';
 import 'package:bhakti_bhav/src/data/model/home/jaap_mala_model.dart';
-import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/common_app_header.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/common_image_text_box.dart';
-import 'package:bhakti_bhav/src/presentation/core/widget/custom_cache_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
@@ -56,82 +54,30 @@ class JapmalaScreen extends StatelessWidget {
                             final item = japMalaList[index];
 
                             debugPrint('this image uri 111---${item.imageUrl}');
-                            return CommonImageTextBox(
-                              imageUrl: item.imageUrl ?? '',
-                              hindiTitle: item.title?.hi ?? '',
-                              englishTitle: item.title?.en ?? '',
-                              onTap: () {
-                                Get.toNamed(
-                                  Routes.japmalaDetail,
-                                  arguments: {'page': item},
-                                );
-                              },
-                            );
-                            InkWell(
-                              onTap: () {
-                                Get.toNamed(
-                                  Routes.japmalaDetail,
-                                  arguments: {'page': item},
-                                );
-                              },
-                              child: Stack(
-                                children: [
-                                  CustomCacheImage(
-                                    imageUrl: item.imageUrl ?? '',
-                                    height: 150.h,
-                                    borderRadius: BorderRadius.circular(10.r),
-                                  ),
-                                  Positioned(
-                                    right: 0,
-                                    left: 0,
-                                    bottom: 10.h,
-                                    child: Container(
-                                      padding: EdgeInsets.all(12.sp),
-                                      margin: EdgeInsets.symmetric(
-                                        horizontal: 5.sp,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: AppColor.white.withOpacity(0.80),
-                                        borderRadius: BorderRadius.circular(
-                                          10.r,
-                                        ),
-                                      ),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            item.title?.hi ?? '',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleMedium
-                                                ?.copyWith(
-                                                  color: AppColor.textColor,
-                                                  fontSize: 14.sp,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                          ),
-                                          SizedBox(height: 5.h),
-                                          Text(
-                                            item.title?.en ?? '',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodyMedium
-                                                ?.copyWith(
-                                                  color: AppColor.textColor,
-                                                  fontSize: 14.sp,
-                                                ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                            return Stack(
+                              children: [
+                                CommonImageTextBox(
+                                  imageUrl: item.imageUrl ?? '',
+                                  hindiTitle: item.title?.hi ?? '',
+                                  englishTitle: item.title?.en ?? '',
+                                  onTap: item.accessType == 'paid'
+                                      ? () {
+                                          Get.toNamed(
+                                            Routes.subscriptionScreen,
+                                          );
+                                        }
+                                      : () {
+                                          Get.toNamed(
+                                            Routes.japmalaDetail,
+                                            arguments: {'page': item},
+                                          );
+                                        },
+                                  isPaid: item.accessType,
+                                ),
+                              ],
                             );
                           },
-                          separatorBuilder: (context, index) =>
-                            Gap(10.h)
+                          separatorBuilder: (context, index) => Gap(10.h),
                         ),
                       );
                     }

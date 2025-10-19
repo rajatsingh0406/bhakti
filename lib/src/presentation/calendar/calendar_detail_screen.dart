@@ -3,6 +3,7 @@ import 'package:bhakti_bhav/src/core/router/routes.dart';
 import 'package:bhakti_bhav/src/data/model/calendar/panchang_calendar_model.dart';
 import 'package:bhakti_bhav/src/presentation/core/utils/color.dart';
 import 'package:bhakti_bhav/src/presentation/core/utils/helper/helper.dart';
+import 'package:bhakti_bhav/src/presentation/core/widget/card_blur_widget.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/common_box_appbar.dart';
 import 'package:bhakti_bhav/src/presentation/core/widget/custom_cache_image.dart';
 import 'package:flutter/material.dart';
@@ -181,85 +182,165 @@ class _CalendarDetailScreenState extends State<CalendarDetailScreen> {
                     physics: const NeverScrollableScrollPhysics(),
                     itemBuilder: (context, index) {
                       final item = currentPanchang.festivals?[index];
-                      return Container(
-                        padding: EdgeInsets.all(10.sp),
-                        decoration: BoxDecoration(
-                          color: AppColor.mahroonColor,
-                          borderRadius: BorderRadius.circular(15.r),
-                        ),
-                        child: InkWell(
-                          onTap: () {
-                            debugPrint('this is the calendar item tap');
-                            debugPrint(
-                              'this is the calendar item id ${item?.kathaId}',
-                            );
-                            if (item?.kathaId == null) {
-                              Fluttertoast.showToast(
-                                  msg: 'No Katha available');
-                              return;
-                            }
-                            Get.toNamed(
-                              Routes.vratDetail,
-                              arguments: {'page': item?.kathaId},
-                            );
-                          },
-                          child: Row(
-                            children: [
-                              Text(
-                                Helper().formatFestivalDateTime(
-                                  (item?.date ?? '') as DateTime?,
-                                ),
-                                style: Theme.of(context).textTheme.bodyMedium
-                                    ?.copyWith(
-                                      fontSize: 14.sp,
-                                      fontWeight: FontWeight.w500,
-                                      color: AppColor.white,
+                      final displayData = Helper().getDateAndDay(item?.date);
+                      return Stack(
+                        children: [
+                          Container(
+                            padding: EdgeInsets.all(10.sp),
+                            decoration: BoxDecoration(
+                              color: AppColor.mahroonColor,
+                              borderRadius: BorderRadius.circular(15.r),
+                            ),
+                            child: InkWell(
+                              // onTap: () {
+                              //   if(item?.accessType != 'free'){
+                              //     Fluttertoast.showToast(msg: 'Please subscribe to access this content');
+                              //     debugPrint('this is the paid calendar item tap');
+                              //     Get.toNamed(Routes.subscriptionScreen);
+                              //     return;
+                              //   }
+                              //   debugPrint('this is the calendar item tap');
+                              //   debugPrint(
+                              //     'this is the calendar item id ${item?.kathaId}',
+                              //   );
+                              //   if (item?.kathaId == null) {
+                              //     Fluttertoast.showToast(msg: 'No Katha available');
+                              //     return;
+                              //   }
+                              //   Get.toNamed(
+                              //     Routes.vratDetail,
+                              //     arguments: {'page': item?.kathaId},
+                              //   );
+                              // },
+                              onTap: item?.accessType != 'paid'
+                                  ? () {
+                                      debugPrint(
+                                        'this is the calendar item tap',
+                                      );
+                                      debugPrint(
+                                        'this is the calendar item id ${item?.kathaId}',
+                                      );
+                                      // if (item?.kathaId == null) {
+                                      //   Fluttertoast.showToast(
+                                      //     msg: 'No Katha availabRle',
+                                      //   );
+                                      //   return;
+                                      // }
+                                      if (item?.kathaId == null ||
+                                          item!.kathaId!.isEmpty) {
+                                        Fluttertoast.showToast(
+                                          msg: 'No Katha available',
+                                        );
+                                        return;
+                                      }
+
+                                      Get.toNamed(
+                                        Routes.vratDetail,
+                                        arguments: {
+                                          'page': item?.kathaId ?? '',
+                                        },
+                                      );
+                                    }
+                                  : () {
+                                      Get.toNamed(Routes.subscriptionScreen);
+                                    },
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Row(
+                                      children: [
+                                        Text(
+                                          displayData['day'] ?? '',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodyMedium
+                                              ?.copyWith(
+                                                fontSize: 14.sp,
+                                                fontWeight: FontWeight.w500,
+                                                color: AppColor.white,
+                                              ),
+                                        ),
+                                        Gap(5.w),
+                                        Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            // "10"
+                                            Text(
+                                              displayData['hindiDayName'] ?? '',
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodyMedium
+                                                  ?.copyWith(
+                                                    fontSize: 14.sp,
+                                                    fontWeight: FontWeight.w500,
+                                                    color: AppColor.white,
+                                                  ),
+                                            ), // "Oct 2025"
+                                            Text(
+                                              displayData['englishDayName'] ??
+                                                  '',
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodyMedium
+                                                  ?.copyWith(
+                                                    fontSize: 14.sp,
+                                                    fontWeight: FontWeight.w500,
+                                                    color: AppColor.white,
+                                                  ),
+                                            ), // "(Wed)"
+                                          ],
+                                        ),
+                                      ],
                                     ),
-                              ),
-                              Gap(10.w),
-                              Container(
-                                width: 2.w,
-                                height: 40.h,
-                                color: AppColor.white,
-                              ),
-                              Gap(10.w),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      item?.name?.hi ?? '',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium
-                                          ?.copyWith(
-                                            fontSize: 14.sp,
-                                            fontWeight: FontWeight.w500,
-                                            color: AppColor.white,
-                                          ),
+                                  ),
+                                  Container(
+                                    width: 2.w,
+                                    height: 40.h,
+                                    color: AppColor.white,
+                                  ),
+                                  Gap(10.w),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          item?.name?.hi ?? '',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodyMedium
+                                              ?.copyWith(
+                                                fontSize: 14.sp,
+                                                fontWeight: FontWeight.w500,
+                                                color: AppColor.white,
+                                              ),
+                                        ),
+                                        Text(
+                                          item?.name?.en ?? '',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodyMedium
+                                              ?.copyWith(
+                                                fontSize: 14.sp,
+                                                fontWeight: FontWeight.w500,
+                                                color: AppColor.white,
+                                              ),
+                                        ),
+                                      ],
                                     ),
-                                    Text(
-                                      item?.name?.en ?? '',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium
-                                          ?.copyWith(
-                                            fontSize: 14.sp,
-                                            fontWeight: FontWeight.w500,
-                                            color: AppColor.white,
-                                          ),
-                                    ),
-                                  ],
-                                ),
+                                  ),
+                                  Icon(
+                                    Icons.arrow_forward_ios,
+                                    size: 18.sp,
+                                    color: AppColor.white,
+                                  ),
+                                ],
                               ),
-                              Icon(
-                                Icons.arrow_forward_ios,
-                                size: 18.sp,
-                                color: AppColor.white,
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
+                          if (item?.accessType != 'free') CardBlurWidget(),
+                        ],
                       );
                     },
                     separatorBuilder: (context, index) => Gap(10.h),
